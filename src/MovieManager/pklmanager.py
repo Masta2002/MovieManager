@@ -2,7 +2,7 @@
 #  MovieManager
 #
 #
-#  Coded by ims (c) 2018-2019
+#  Coded by ims (c) 2018-2025
 #  Support: openpli.org
 #
 #  This program is free software; you can redistribute it and/or
@@ -18,14 +18,17 @@
 # for localized messages
 from . import _, ngettext
 
+from Plugins.Plugin import PluginDescriptor
 from Screens.Screen import Screen
 from Components.Button import Button
 from Components.Label import Label
 from Components.ActionMap import ActionMap
 from Screens.MessageBox import MessageBox
+from Components.config import config
+import skin
 import os
 from .myselectionlist import MySelectionList
-from .ui import PKLFILE
+from .ui import PKLFILE, cfg
 
 
 class pklMovieManager(Screen):
@@ -103,7 +106,7 @@ class pklMovieManager(Screen):
 					os.unlink("%s/%s" % (item[0], PKLFILE))
 					self.list.removeSelection(item)
 					self.pklPaths.pop(item[0])
-				except Exception:
+				except:
 					print("[pklMovieManager] error remove %s" % PKLFILE)
 			if not len(self.list.list):
 				self.exit()
