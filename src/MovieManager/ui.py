@@ -1,10 +1,5 @@
-# -*- coding: utf-8 -*-
-# for localized messages
-from . import _, ngettext
-
 #
 #  Movie Manager - Plugin E2 for OpenPLi
-VERSION = "2.31"
 #  by ims (c) 2018-2026 ims@openpli.org
 #
 #  This program is free software; you can redistribute it and/or
@@ -18,55 +13,50 @@ VERSION = "2.31"
 #  GNU General Public License for more details.
 #
 
-from Components.config import ConfigSubsection, config, ConfigYesNo, ConfigSelection, ConfigLocations, ConfigDirectory, ConfigInteger
-from Screens.Screen import Screen
-from Tools.Directories import SCOPE_CURRENT_SKIN, resolveFilename
-from Tools.LoadPixmap import LoadPixmap
-from Screens.MessageBox import MessageBox
-from Components.Label import Label
-from Components.Button import Button
+from ast import literal_eval
+import os
+
+from enigma import eBackgroundFileEraser, eConsoleAppContainer, eServiceCenter, eServiceReference, eTimer, iPlayableService, iServiceInformation
+
 from Components.ActionMap import ActionMap, HelpableActionMap
-from Screens.HelpMenu import HelpableScreen
-from Components.ConfigList import ConfigListScreen
-from enigma import eServiceReference, iServiceInformation, eServiceCenter, getDesktop, eSize, ePoint, iPlayableService, eTimer, eConsoleAppContainer
+from Components.Button import Button
+from Components.config import ConfigDirectory, ConfigInteger, ConfigLocations, ConfigSelection, ConfigSubsection, ConfigYesNo, config
+from Components.Label import Label
+from Components.MovieList import AUDIO_EXTENSIONS, DVD_EXTENSIONS, IMAGE_EXTENSIONS, MOVIE_EXTENSIONS, MovieList, StubInfo, moviePlayState, resetMoviePlayState
+from Components.ServiceEventTracker import ServiceEventTracker
 from Components.Sources.ServiceEvent import ServiceEvent
 from Screens.ChoiceBox import ChoiceBox
-from Screens.VirtualKeyBoard import VirtualKeyBoard
-from Screens.MovieSelection import buildMovieLocationList, copyServiceFiles, moveServiceFiles, last_selected_dest
+from Screens.HelpMenu import HelpableScreen
 from Screens.LocationBox import LocationBox, defaultInhibitDirs
-from Components.MovieList import MovieList, StubInfo, IMAGE_EXTENSIONS, resetMoviePlayState, AUDIO_EXTENSIONS, MOVIE_EXTENSIONS, DVD_EXTENSIONS, moviePlayState
-from Tools.BoundFunction import boundFunction
-from Components.ServiceEventTracker import ServiceEventTracker
+from Screens.MessageBox import MessageBox
 from Screens.MinuteInput import MinuteInput
-from ServiceReference import ServiceReference
-from time import localtime, strftime
-#from .duplicates import duplicatesList
-from .myselectionlist import MySelectionList, MySelectionEntryComponent, removeItemFromList
-import os
-import skin
-import Tools.Trashcan
-from Screens.InfoBarGenerics import resumePointsInstance
+from Screens.MovieSelection import buildMovieLocationList, copyServiceFiles, last_selected_dest, moveServiceFiles
+from Screens.Screen import Screen
+from Screens.Setup import Setup
+from Screens.VirtualKeyBoard import VirtualKeyBoard
+from Tools.BoundFunction import boundFunction
+from Tools.CopyFiles import copyFiles, moveFiles
+from Tools.Trashcan import createTrashFolder
 
-MY_RECORDINGS_EXTENSIONS = frozenset((".ts",))
-MY_MOVIE_EXTENSIONS = MOVIE_EXTENSIONS.symmetric_difference(MY_RECORDINGS_EXTENSIONS)
-SKIPPED = ".m3u8"
+from . import _, ngettext
+from .files import fileSize, filesChanged, isRecording, localFreeSpace, renameTogether, sidecarFiles
+from .listscreen import ListScreen
+from .myselectionlist import MySelectionList, alphabeticSortKey
 
 try:
-	fC = "\c%08x" % int(skin.parseColor("foreground").argb())
-except:
-	fC = "\c00f0f0f0"
-gC = "\c0000ff80"
+	from Screens.InfoBarGenerics import delResumePoint
+except ImportError:  # OpenViX and OpenBh keep the resume points in an object
+	from Screens.InfoBarGenerics import resumePointsInstance
+	delResumePoint = resumePointsInstance.delResumePoint
+
+RECORDING_EXTENSIONS = frozenset((".ts",))
 
 config.moviemanager = ConfigSubsection()
 config.moviemanager.sensitive = ConfigYesNo(default=False)
 config.moviemanager.search = ConfigSelection(default="begin", choices=[("begin", _("start title")), ("end", _("end title")), ("in", _("contains in title"))])
-choicelist = []
-for i in range(1, 11, 1):
-	choicelist.append(("%d" % i))
-choicelist.append(("15", "15"))
-choicelist.append(("20", "20"))
-config.moviemanager.length = ConfigSelection(default="3", choices=[("0", _("No"))] + choicelist + [("255", _("All"))])
-config.moviemanager.endlength = ConfigSelection(default="5", choices=[("0", _("No"))] + choicelist + [("255", _("All"))])
+LENGTHS = [("0", _("No")), *((str(x), str(x)) for x in (*range(1, 11), 15, 20)), ("255", _("All"))]
+config.moviemanager.length = ConfigSelection(default="3", choices=LENGTHS)
+config.moviemanager.endlength = ConfigSelection(default="5", choices=LENGTHS)
 config.moviemanager.add_bookmark = ConfigYesNo(default=False)
 config.moviemanager.edit_bookmarks = ConfigYesNo(default=True)
 config.moviemanager.manage_all = ConfigYesNo(default=False)
@@ -81,8 +71,8 @@ config.moviemanager.searchduplicates = ConfigSelection(default="5", choices=[
 	("4", _("Up to 1st comma, filtered"), _("Titles are compared using the text up to the first comma. Only duplicates are displayed.")),
 	("5", _("Up to 2nd comma, filtered"), _("Titles are compared using the text up to the second comma. Only duplicates are displayed.")),
 	("6", _("Up to 3rd comma, filtered"), _("Titles are compared using the text up to the third comma. Only duplicates are displayed.")),
-	("7", _("Full title, filtered"), _("Whole titles are compared. Only duplicates are displayed.")),
-	])
+	("7", _("Full title, filtered"), _("Whole titles are compared. Only duplicates are displayed."))
+])
 config.moviemanager.subdirs = ConfigYesNo(default=False)
 config.moviemanager.trashcans = ConfigYesNo(default=False)
 config.moviemanager.selected_dirs = ConfigYesNo(default=False)
@@ -104,19 +94,20 @@ config.moviemanager.sort = ConfigSelection(default="0", choices=[
 	("6", _("Size - smallest top"), ""),
 	("7", _("Size - largest top"), ""),
 	("8", _("Lists and content A-z"), _("Individual lists and content of individual lists are sorted alphabetically.")),
-	("9", _("Original list - reverted"), _("Used 'Default' sorting in original lists. Lists are sorted one after another."))
-	])
+	("9", _("Original list - reversed"), _("Used 'Default' sorting in original lists. Lists are sorted one after another."))
+])
 config.moviemanager.position = ConfigYesNo(default=False)
 config.moviemanager.refresh_bookmarks = ConfigYesNo(default=True)
 config.moviemanager.csv_extended = ConfigYesNo(default=False)
-config.moviemanager.csv_duration = ConfigSelection(default="hour", choices=[(None, _("No")), (_("min"), _("in minutes")), (_("hour"), _("in hours"))])
-config.moviemanager.csv_date = ConfigSelection(default="date&time", choices=[(None, _("No")), ("date", _("date")), ("date&time", _("date and time"))])
-config.moviemanager.csv_ds = ConfigSelection(default=",", choices=[(',', _("comma")), (".", _("dot"))]) # filesize decimal separator in csv
+config.moviemanager.csv_duration = ConfigSelection(default="hour", choices=[("no", _("No")), ("min", _("in minutes")), ("hour", _("in hours"))])
+config.moviemanager.csv_date = ConfigSelection(default="date&time", choices=[("no", _("No")), ("date", _("date")), ("date&time", _("date and time"))])
+config.moviemanager.csv_ds = ConfigSelection(default=",", choices=[(',', _("comma")), (".", _("dot"))])  # filesize decimal separator in csv
 config.moviemanager.csv_servicename = ConfigYesNo(default=False)
-config.moviemanager.units = ConfigSelection(default="MB", choices=[(None, _("No")),("B", "B"), ("kB", "kB"), ("MB", "MB"), ("GB", "GB"), ("behind", _("behind the values"))])
+config.moviemanager.units = ConfigSelection(default="MB", choices=[("no", _("No")), ("B", "B"), ("kB", "kB"), ("MB", "MB"), ("GB", "GB"), ("behind", _("behind the values"))])
 config.moviemanager.csfdtype = ConfigSelection(default="CSFDLite", choices=[("CSFD", "CSFD"), ("CSFDLite", "CSFD Lite")])
 config.moviemanager.csvtarget = ConfigDirectory(default="/tmp/")
 config.moviemanager.move_to_trash = ConfigYesNo(default=True)
+config.moviemanager.sidecars = ConfigYesNo(default=True)
 config.moviemanager.move_selector = ConfigYesNo(default=False)
 config.moviemanager.find_title_text = ConfigSelection(default="begin", choices=[("begin", _("start title")), ("in", _("contains in title"))])
 config.moviemanager.around = ConfigYesNo(default=False)
@@ -124,9 +115,16 @@ config.moviemanager.bookmarks = ConfigLocations()
 config.moviemanager.bookmarks_text = ConfigDirectory(default=_("press OK"))
 cfg = config.moviemanager
 
-LISTFILE =  'movies.csv'
-HOSTNAME = '/etc/hostname'
-PKLFILE = '.e2settings.pkl'
+PKLFILE = ".e2settings.pkl"
+DISC_FOLDERS = ("AUDIO_TS", "BDMV", "VIDEO_TS")
+
+
+def savedDirs(element):
+	# All directories of a ConfigLocations, .value only has those that are mounted. Nothing is saved as long as it is the default.
+	try:
+		return list(literal_eval(element.saved_value) if element.saved_value else element.value)
+	except (SyntaxError, ValueError):
+		return []
 
 
 def NAME(item):
@@ -145,12 +143,13 @@ def LENGTH(item):
 	return item[0][1][2].getLength(ITEM(item))
 
 
-def INFO(item):
-	return item[0][1][2]
-
-
-def SELECTED(item):
-	return item[0][3]
+class MovieManagerChoiceBox(ChoiceBox):  # the ChoiceBox of OpenViX, OpenBh and openHDF has no MENU and INFO key
+	def __init__(self, session, **kwargs):
+		ChoiceBox.__init__(self, session, **kwargs)
+		self["menuInfoActions"] = ActionMap(["MovieManagerActions"], {
+			"menu": boundFunction(self.goKey, "menu"),
+			"info": boundFunction(self.goKey, "info")
+		}, -2)
 
 
 class MovieManagerPlayerInfoBar(Screen):
@@ -161,87 +160,81 @@ class MovieManagerPlayerInfoBar(Screen):
 
 class MovieManager(Screen, HelpableScreen):
 	skin = """
-	<screen name="MovieManager" position="center,center" size="600,415" title="List of files">
-		<ePixmap name="red"    position="0,0"   zPosition="2" size="140,40" pixmap="skin_default/buttons/red.png" transparent="1" alphatest="on"/>
-		<ePixmap name="green"  position="140,0" zPosition="2" size="140,40" pixmap="skin_default/buttons/green.png" transparent="1" alphatest="on"/>
-		<ePixmap name="yellow" position="280,0" zPosition="2" size="140,40" pixmap="skin_default/buttons/yellow.png" transparent="1" alphatest="on"/>
-		<ePixmap name="blue"   position="420,0" zPosition="2" size="140,40" pixmap="skin_default/buttons/blue.png" transparent="1" alphatest="on"/>
-		<widget name="key_red" position="0,0" size="140,40" valign="center" halign="center" zPosition="4"  foregroundColor="white" font="Regular;20" transparent="1" shadowColor="background" shadowOffset="-2,-2"/>
-		<widget name="key_green" position="140,0" size="140,40" valign="center" halign="center" zPosition="4"  foregroundColor="white" font="Regular;20" transparent="1" shadowColor="background" shadowOffset="-2,-2"/>
-		<widget name="key_yellow" position="280,0" size="140,40" valign="center" halign="center" zPosition="4"  foregroundColor="white" font="Regular;20" transparent="1" shadowColor="background" shadowOffset="-2,-2"/>
-		<widget name="key_blue" position="420,0" size="140,40" valign="center" halign="center" zPosition="4"  foregroundColor="white" font="Regular;20" transparent="1" shadowColor="background" shadowOffset="-2,-2"/>
-		<ePixmap pixmap="skin_default/buttons/key_menu.png" position="560,8" size="40,30" zPosition="2" alphatest="on"/>
-		<widget name="config" position="5,50" zPosition="2" size="590,280" itemHeight="28" font="Regular;20" foregroundColor="white" scrollbarMode="showOnDemand"/>
-		<ePixmap pixmap="skin_default/div-h.png" position="5,335" zPosition="2" size="590,2"/>
-		<widget source="Service" render="Label" position="5,342" size="590,28" transparent="1" foregroundColor="grey" font="Regular;18">
+	<screen name="MovieManagerList" position="center,center" size="980,620" resolution="1280,720" title="List of files">
+		<widget name="config" position="10,10" size="e-20,420" scrollbarMode="showOnDemand"/>
+		<eLabel position="10,438" size="e-20,1" backgroundColor="#00999999"/>
+		<widget source="Service" render="Label" position="10,445" size="370,28" font="Regular;18" valign="center" noWrap="1">
 			<convert type="MovieInfo">RecordServiceName</convert>
 		</widget>
-		<widget source="Service" render="Label" position="5,342" size="590,28" transparent="1" font="Regular;18" foregroundColor="grey"  halign="right">
-			<convert type="MovieInfo">FileSize</convert>
-		</widget>
-		<widget source="Service" render="Label" position="5,342" size="590,28" transparent="1" font="Regular;18" foregroundColor="grey" halign="center">
+		<widget source="Service" render="Label" position="390,445" size="300,28" font="Regular;18" halign="center" valign="center">
 			<convert type="ServiceTime">StartTime</convert>
 			<convert type="ClockToText">Format:%a %d.%m.%Y, %H:%M</convert>
 		</widget>
-		<ePixmap pixmap="skin_default/div-h.png" position="5,363" zPosition="2" size="590,2"/>
-		<widget name="number" position="5,372" size="135,20" zPosition="1" foregroundColor="green" font="Regular;16"/>
-		<widget name="size" position="5,392" size="135,20" zPosition="1" foregroundColor="green" font="Regular;16"/>
-		<widget name="description" position="140,368" zPosition="2" size="470,46" valign="center" halign="left" font="Regular;16" foregroundColor="white"/>
-	</screen>
-	"""
+		<widget name="filesize" position="700,445" size="270,28" font="Regular;18" halign="right" valign="center"/>
+		<eLabel position="10,480" size="e-20,1" backgroundColor="#00999999"/>
+		<widget name="number" position="10,488" size="230,30" font="Regular;18" valign="center"/>
+		<widget name="size" position="10,520" size="230,30" font="Regular;18" valign="center"/>
+		<widget name="description" position="250,488" size="e-260,62" font="Regular;18" valign="center"/>
+		<widget name="key_red" position="10,e-50" size="180,40" backgroundColor="key_red" font="Regular;20" foregroundColor="key_text" halign="center" valign="center"/>
+		<widget name="key_green" position="200,e-50" size="180,40" backgroundColor="key_green" font="Regular;20" foregroundColor="key_text" halign="center" valign="center"/>
+		<widget name="key_yellow" position="390,e-50" size="180,40" backgroundColor="key_yellow" font="Regular;20" foregroundColor="key_text" halign="center" valign="center"/>
+		<widget name="key_blue" position="580,e-50" size="180,40" backgroundColor="key_blue" font="Regular;20" foregroundColor="key_text" halign="center" valign="center"/>
+	</screen>"""
+
+	SORTS = {  # value of cfg.sort: key of an item (name, (service, size, info, time), index, selected), reverse
+		0: (lambda x: x[2], False),  # original lists
+		1: (lambda x: alphabeticSortKey(x[0]), False),
+		2: (lambda x: alphabeticSortKey(x[0]), True),
+		3: (lambda x: x[3], True),  # selected top
+		4: (lambda x: x[1][3], True),  # latest top
+		5: (lambda x: x[1][3], False),
+		6: (lambda x: x[1][1], False),  # smallest top
+		7: (lambda x: x[1][1], True),
+		8: (lambda x: (alphabeticSortKey(os.path.dirname(x[1][0].getPath())), alphabeticSortKey(x[0])), False),  # lists and their content
+		9: (lambda x: x[2], True)
+	}
 
 	def __init__(self, session, service=None, parent=None):
 		Screen.__init__(self, session, parent=parent)
 		HelpableScreen.__init__(self)
-		self.session = session
+		self.skinName = "MovieManagerList"  # Every image has an old "MovieManager" in skin_default.xml, it is not scaled and hides the skin above.
 		self.current = service
-		self.parent = parent
-
-		self.__event_tracker = ServiceEventTracker(screen=self, eventmap={
-				iPlayableService.evEOF: self.__endOfFile,
-			})
-
-		self.setTitle(_("List of files") + ":  %s" % config.movielist.last_videodir.value)
-
-		self["Service"] = ServiceEvent()
-
 		self.accross = False
 		self.position = -1
-		self.size = 0
-		self.list = MySelectionList([])
-
 		self.pklPaths = []
-		self["config"] = self.list
-		self.getData(config.movielist.last_videodir.value)
+		self.playList = []
+		self.played = False
+		self.preview = False
+		self.searchString = None
+		self.container = eConsoleAppContainer()
+		self.playingRef = self.session.nav.getCurrentlyPlayingServiceOrGroup()
+		self.eventTracker = ServiceEventTracker(screen=self, eventmap={iPlayableService.evEOF: self.endOfFile})
 
-		self["description"] = Label()
-
+		self["Service"] = ServiceEvent()
+		self["description"] = Label(_("Use 'Menu' or 'Action' to select an operation. Mark multiple files with 'OK' or 'CH+/CH-'."))
+		self["filesize"] = Label()
 		self["size"] = Label()
 		self["number"] = Label()
+		self["key_red"] = Button(_("Cancel"))
+		self["key_green"] = Button(_("Action"))
+		self["key_yellow"] = Button(_("Sort list"))
+		self["key_blue"] = Button(_("Inversion"))
+		self.list = MySelectionList()
+		self["config"] = self.list
+		self.getData(config.movielist.last_videodir.value)
 
 		self["OkCancelActions"] = HelpableActionMap(self, "OkCancelActions",
 			{
 			"cancel": (self.exit, _("Exit plugin")),
 			"ok": (self.toggleSelection, _("Add or remove item of selection")),
 			})
-		### CSFDRunActions can be defined in keytranslation.xml
-		self["CSFDRunActions"] = ActionMap(["CSFDRunActions"],
-			{
-				"csfd": self.csfd,
-			})
-		###
+		self["CSFDRunActions"] = ActionMap(["CSFDRunActions"], {"csfd": self.csfd})  # can be defined in keytranslation.xml
 
-		seekFwd = _("Skip forward")
-		seekBck = _("Skip backward")
-		time_13 = config.seek.selfdefined_13.value
-		time_46 = config.seek.selfdefined_46.value
-		time_79 = config.seek.selfdefined_79.value
-		f13 = lambda: self.seekRelative(1, time_13 * 90000)
-		f46 = lambda: self.seekRelative(1, time_46 * 90000)
-		f79 = lambda: self.seekRelative(1, time_79 * 90000)
-		b13 = lambda: self.seekRelative(-1, time_13 * 90000)
-		b46 = lambda: self.seekRelative(-1, time_46 * 90000)
-		b79 = lambda: self.seekRelative(-1, time_79 * 90000)
+		def skip(direction, element):
+			text = _("Skip forward") if direction > 0 else _("Skip backward")
+			return boundFunction(self.seekRelative, direction, element.value * 90000), text + _(" (%ss)") % element.value
+
+		seek = config.seek
 		self["MovieManagerActions"] = HelpableActionMap(self, "MovieManagerActions",
 			{
 			"menu": (self.selectAction, _("Select action")),
@@ -251,122 +244,126 @@ class MovieManager(Screen, HelpableScreen):
 			"blue": (self.toggleAllSelection, _("Invert selection")),
 			"preview": (self.playPreview, _("Preview")),
 			"stop": (self.stopPreview, _("Stop")),
-			"seekFwd": (f46, seekFwd + _(" (%ss)") % time_46),
+			"seekFwd": skip(1, seek.selfdefined_46),
 			"seekFwdManual": (self.seekFwdManual, _("Seek forward (enter time)")),
-			"seekBack": (b46, seekBck + _(" (%ss)") % time_46),
+			"seekBack": skip(-1, seek.selfdefined_46),
 			"seekBackManual": (self.seekBackManual, _("Seek backward (enter time)")),
 			"groupSelect": (boundFunction(self.selectGroup, True), _("Group selection - add")),
 			"groupUnselect": (boundFunction(self.selectGroup, False), _("Group selection - remove")),
-			"text": (self.saveList, _("Save list to '%s'") % "%s%s%s" % (gC, cfg.csvtarget.value + LISTFILE, fC)),
+			"text": (self.saveList, _("Save list to '%s'") % cfg.csvtarget.value),
 			"info": (self.displayInfo, _("Current item info")),
-			"seek_3": (f13, seekFwd + _(" (%ss)") % time_13),
-			"seek_6": (f46, seekFwd + _(" (%ss)") % time_46),
-			"seek_9": (f79, seekFwd + _(" (%ss)") % time_79),
-			"seek_1": (b13, seekBck + _(" (%ss)") % time_13),
-			"seek_4": (b46, seekBck + _(" (%ss)") % time_46),
-			"seek_7": (b79, seekBck + _(" (%ss)") % time_79),
+			"seek_3": skip(1, seek.selfdefined_13),
+			"seek_6": skip(1, seek.selfdefined_46),
+			"seek_9": skip(1, seek.selfdefined_79),
+			"seek_1": skip(-1, seek.selfdefined_13),
+			"seek_4": skip(-1, seek.selfdefined_46),
+			"seek_7": skip(-1, seek.selfdefined_79),
 			"home": (self.firstItem, _("Go to first item")),
 			"end": (self.lastItem, _("Go to last item")),
 			"findnext": (self.find, _("Find file/next file")),
-			"findprev": (self.findReversed, _("Find file/preview file")),
+			"findprev": (self.findReversed, _("Find file/previous file")),
 			}, -2)
 
-		self["key_red"] = Button(_("Cancel"))
-		self["key_green"] = Button(_("Action"))
-		self["key_yellow"] = Button(_("Sort list"))
-		self["key_blue"] = Button(_("Inversion"))
-
-		self.container = eConsoleAppContainer()
-
-		self.playingRef = self.session.nav.getCurrentlyPlayingServiceOrGroup()
-		self["description"].setText(_("Use 'Menu' or 'Action' for select operation. Multiple files mark with 'OK' or use 'CH+/CH-'."))
-
 		self.playerInfoBar = self.session.instantiateDialog(MovieManagerPlayerInfoBar)
-		self.played = False
-		self.preview = False
-
-		self.item_idx = None  # used for looking item in list. None (if not found) or item index number
-		self.searchString = None
+		self.hidePlayerInfoBar = eTimer()
+		self.hidePlayerInfoBar.callback.append(self.playerInfoBar.hide)
 
 		self["config"].onSelectionChanged.append(self.setService)
 		self.onShown.append(self.setService)
 		self.onLayoutFinish.append(self.moveSelector)
+		self.onClose.append(self.cleanup)
 
-	def parseMovieList(self, movielist, mlist):
-		self.position = -1
-		index = 0
-		suma = 0
-		current_path = self.current.getPath()
-		# create list with valid extensions for compare before loop:
-		valid_extensions = []
-		if cfg.recordings.value:
-			valid_extensions += MY_RECORDINGS_EXTENSIONS
-		if cfg.other_movies.value:
-			valid_extensions += MY_MOVIE_EXTENSIONS
-		if cfg.pictures.value:
-			valid_extensions += IMAGE_EXTENSIONS
-		if cfg.audios.value:
-			valid_extensions += AUDIO_EXTENSIONS
-		if cfg.dvds.value:
-			valid_extensions += DVD_EXTENSIONS
-		valid_extensions = [ext.lower() for ext in valid_extensions]
+	def cleanup(self):
+		self.hidePlayerInfoBar.stop()
+		self.session.deleteDialog(self.playerInfoBar)
 
-		for record in movielist:
-			if record:
-				item = record[0]
-				if not item.flags & eServiceReference.mustDescent:
-					path = item.getPath()
-					ext = os.path.splitext(path)[1].lower()
-					if ext not in valid_extensions:
-						continue
-					if ext in SKIPPED:
-						continue
+	def reloadSkin(self):
+		# The skin is changed without a restart: a new list starts at the first item.
+		self.position = self["config"].getSelectedIndex()
+		Screen.reloadSkin(self)
 
-					if current_path == path:
-						self.position = index
-						print("[MovieManager] position found")
+	def validExtensions(self):
+		groups = (
+			(cfg.recordings, RECORDING_EXTENSIONS),
+			(cfg.other_movies, MOVIE_EXTENSIONS - RECORDING_EXTENSIONS),
+			(cfg.pictures, IMAGE_EXTENSIONS),
+			(cfg.audios, AUDIO_EXTENSIONS),
+			(cfg.dvds, DVD_EXTENSIONS)
+		)
+		return {x for element, extensions in groups if element.value for x in extensions} - {".m3u8"}
 
-					info = record[1]
-					name = info and info.getName(item)
-					size, time = 0, 0
-					if info:
-						if isinstance(info, StubInfo): # picture
-							size = info.getInfo(item, iServiceInformation.sFileSize)
-						else:
-							size = info.getInfoObject(item, iServiceInformation.sFileSize) # movie
-						time = info.getInfo(item, iServiceInformation.sTimeCreate)
-					mlist.list.append(MySelectionEntryComponent(name, (item, size, info, time), index, False))
-					index += 1
-					suma += size
+	def parseMovieList(self, records):
+		"""The items (name, (service, size, info, time), index, selected) of the files that are selected in the options."""
+		validExtensions = self.validExtensions()
+		items = []
+		for record in records:
+			service, info = record[:2]
+			path = service.getPath()
+			if service.flags & eServiceReference.mustDescent or os.path.splitext(path)[1].lower() not in validExtensions:
+				continue
+			size = time = 0
+			if info:
+				# The size of a movie does not fit into the integer of getInfo.
+				getSize = info.getInfo if isinstance(info, StubInfo) else info.getInfoObject
+				size = max(getSize(service, iServiceInformation.sFileSize) or 0, 0) or fileSize(path)  # The meta file can be without a size.
+				time = max(info.getInfo(service, iServiceInformation.sTimeCreate) or 0, 0)  # -1: not available
+			name = (info and info.getName(service)) or os.path.basename(path)
+			items.append((name, (service, size, info, time), len(items), False))
+		return items
 
-		self.l = MySelectionList(mlist)
-		self.l.setList(mlist)
-		print("[MovieManager} list filled with %s items. Size: %s, position %s" % (index, self.convertSize(suma), self.position))
-		self.size = 0
-		self.fullList = [x[0][:] for x in mlist.list] # backup original list - used for 'filtered' duplicates list
-		return mlist
+	def removeItems(self, items, sidecars=()):
+		# Also from the backup, otherwise the search for duplicates brings the removed files back.
+		indexes = {x[2] for x in items}
+		indexes.update(x[2] for x in self.fullList if x[1][0].getPath() in sidecars)  # A picture of the movie can be in the list, too.
+		self.fullList = [x for x in self.fullList if x[2] not in indexes]
+		self.list.removeItems(indexes)
+
+	def selectedItems(self):
+		# The selected items or, without a selection, the current one.
+		current = self["config"].getCurrent()
+		return self.list.getSelectionsList() or ([current[0][:3]] if current else [])
+
+	def findSidecars(self, items):
+		"""{index of the item: the files that belong to it}. A selected picture is an item of its own."""
+		if not cfg.sidecars.value:
+			return {x[2]: [] for x in items}
+		selected = {x[1][0].getPath() for x in items}
+		listings = {}
+		return {x[2]: [y for y in sidecarFiles(x[1][0].getPath(), listings) if y not in selected] for x in items}
+
+	def recordingText(self, item):
+		return _("'%s' is being recorded and was skipped.") % item[0]
+
+	def showErrors(self, errors):
+		if errors:
+			self.session.open(MessageBox, "\n".join(list(dict.fromkeys(errors))[:5]), type=MessageBox.TYPE_ERROR, timeout=5)
+
+	def transferSidecars(self, transfer, sidecars, dest):
+		# In the background like the movie, existing files are not overwritten.
+		pairs = [(x, os.path.join(dest, os.path.basename(x))) for x in sidecars]
+		pairs = [x for x in pairs if not os.path.lexists(x[1])]
+		if pairs:
+			transfer(pairs, os.path.basename(pairs[0][0]))
 
 	def firstItem(self):
 		self["config"].moveToIndex(0)
 
 	def lastItem(self):
-		self["config"].moveToIndex(self.list.len() - 1)
+		self["config"].moveToIndex(max(self.list.len() - 1, 0))
 
 	def moveSelector(self):
-		self["config"].moveToIndex(self.position)
+		self["config"].moveToIndex(max(self.position, 0))
 		self.setService()
 
 	def seekFwdManual(self):
-		self.session.openWithCallback(self.fwSeekTo, MinuteInput, maxValue=1440)
-
-	def fwSeekTo(self, minutes):
-		self.seekRelative(1, minutes * 60 * 90000)
+		self.session.openWithCallback(boundFunction(self.seekMinutes, 1), MinuteInput)
 
 	def seekBackManual(self):
-		self.session.openWithCallback(self.rwSeekTo, MinuteInput, maxValue=1440)
+		self.session.openWithCallback(boundFunction(self.seekMinutes, -1), MinuteInput)
 
-	def rwSeekTo(self, minutes):
-		self.seekRelative(-1, minutes * 60 * 90000)
+	def seekMinutes(self, direction, minutes):
+		if minutes:
+			self.seekRelative(direction, minutes * 60 * 90000)
 
 	def seekRelative(self, direction, amount):
 		seekable = self.getSeek()
@@ -385,140 +382,92 @@ class MovieManager(Screen, HelpableScreen):
 		return seek
 
 	def playPreview(self):
-		if self.played:
-			return
 		item = self["config"].getCurrent()
-		if item:
-			path = ITEM(item).getPath()
-			ext = os.path.splitext(path)[1].lower()
-			if ext in IMAGE_EXTENSIONS:
-				try:
-					from Plugins.Extensions.PicturePlayer import ui
-					self.session.open(ui.Pic_Full_View, [((path, False), None)], 0, path)
-				except Exception as ex:
-					print("[MovieManager] Cannot display", str(ex))
-					return
-			else:
-				self.session.nav.playService(ITEM(item))
-		self.preview = True
+		if self.played or not item:
+			return
+		path = ITEM(item).getPath()
+		if os.path.splitext(path)[1].lower() not in IMAGE_EXTENSIONS:
+			self.session.nav.playService(ITEM(item))
+			self.preview = True
+			return
+		try:
+			from Plugins.Extensions.PicturePlayer import ui
+		except ImportError as err:
+			print(f"[MovieManager] cannot display '{path}': {err}")
+			return
+		self.session.open(ui.Pic_Full_View, [((path, False), None)], 0, path)
 
 	def stopPreview(self):
 		if self.played:
 			self.exit()
-		else:
+		elif self.preview:
 			self.session.nav.playService(self.playingRef)
-		self.preview = False
+			self.preview = False
 
-	def find(self):
-		if self.item_idx is not None:
-			self.findNextFile()
+	def find(self, reverse=False):
+		if self.searchString:
+			self.findNextFile(reverse)
 		else:
 			self.findFirstFile()
 
 	def findReversed(self):
-		if self.item_idx is not None:
-			self.findNextFile(True)
-		else:
-			self.findFirstFile()
+		self.find(True)
 
 	def findFirstFile(self):
-		self.item_idx = None
 		self.searchString = None
 		title = _("Type several first characters in title and press Enter:") if cfg.find_title_text.value == "begin" else _("Type part of the text in title and press Enter:")
 		self.session.openWithCallback(self.lookingForItem, VirtualKeyBoard, title=title, text="")
 
-	def findNextFile(self, reverse=False):
-		self.lookingForItem(self.searchString, reverse)
-
-	def lookingForItem(self, searchString=None, reverse=False):
+	def lookingForItem(self, searchString=None):
 		if searchString:
-			self.searchString = searchString
-			idx = (self.item_idx - 1 if self.item_idx else len(self.list.list)) if reverse else (self.item_idx + 1 if self.item_idx else 0)
-			if not cfg.sensitive.value:
-				searchString = searchString.lower()
-			if reverse:
-				for item in self.list.list[idx::-1]:
-					if self.findItem(item, searchString, cfg.sensitive.value, cfg.find_title_text.value):
-						self.setItemIndex(item)
-						return
+			if self.moveToMatch(searchString, range(self.list.len())):
+				self.searchString = searchString
 			else:
-				for item in self.list.list[idx:]:
-					if self.findItem(item, searchString, cfg.sensitive.value, cfg.find_title_text.value):
-						self.setItemIndex(item)
-						return
-			if self.item_idx is not None:
-				if cfg.around.value:
-					self.item_idx = len(self.list.list) if reverse else 0
-					self.lookingForItem(searchString, reverse) # recurse in list
-				else:
-					text = _("No next file was found...")
-					self.MessageBoxNM(text, 1)
-			else:
-				text = _("File was not found...")
-				self.session.open(MessageBox, text, type=MessageBox.TYPE_INFO, timeout=3)
+				self.session.open(MessageBox, _("File was not found..."), type=MessageBox.TYPE_INFO, timeout=3)
 
-	def setItemIndex(self, item):
-		self.item_idx = self.getItemIndex(item)
-		self["config"].moveToIndex(self.item_idx)
+	def findNextFile(self, reverse=False):
+		current = self["config"].getSelectedIndex()
+		before, after = range(current), range(current + 1, self.list.len())
+		if reverse:
+			before, after = after[::-1], before[::-1]
+		if not self.moveToMatch(self.searchString, (*after, *(before if cfg.around.value else ()))):
+			# Not modal and closed by its own timer, the search can go on at once.
+			self.session.instantiateDialog(MovieManagerNonModalMessageBoxDialog, text=_("No next file was found...")).show()
 
-	def findItem(self, item, string, sensitive, searchtype):
-		if sensitive:
-			if searchtype == "begin":
-				return NAME(item).startswith(string)
-			elif searchtype == "end":
-				return NAME(item).endswith(string)
-			else: # find "in"
-				return False if NAME(item).find(string) == -1 else True
-		else:
-			if searchtype == "begin":
-				return NAME(item).lower().startswith(string)
-			elif searchtype == "end":
-				return NAME(item).lower().endswith(string)
-			else: # find "in"
-				return False if NAME(item).lower().find(string) == -1 else True
+	def moveToMatch(self, searchString, positions):
+		for position in positions:
+			if self.findItem(self.list.list[position], searchString, cfg.find_title_text.value):
+				self["config"].moveToIndex(position)
+				return True
 		return False
+
+	def findItem(self, item, string, searchtype):
+		name = NAME(item)
+		if not cfg.sensitive.value:
+			name, string = name.lower(), string.lower()
+		if searchtype == "begin":
+			return name.startswith(string)
+		if searchtype == "end":
+			return name.endswith(string)
+		return string in name
 
 	def selectGroup(self, mark=True):
 		if self.played:
 			self.controlPlayerInfoBar()
 			return
-
-		def getSubstring(value):
-			if value == "begin":
-				return _("starts with...")
-			elif value == "end":
-				return _("ends with...")
-			else:
-				return _("contains...")
-		if mark:
-			txt = _("Add to selection (%s)") % getSubstring(cfg.search.value)
-		else:
-			txt = _("Remove from selection (%s)") % getSubstring(cfg.search.value)
+		where = {"begin": _("starts with..."), "end": _("ends with...")}.get(cfg.search.value, _("contains..."))
+		title = (_("Add to selection (%s)") if mark else _("Remove from selection (%s)")) % where
+		length = int({"begin": cfg.length, "end": cfg.endlength}[cfg.search.value].value) if cfg.search.value in ("begin", "end") else 0
 		item = self["config"].getCurrent()
-		length = int(cfg.length.value)
-		endlength = int(cfg.endlength.value)
 		name = ""
-		if item:
-			if cfg.search.value == "begin" and length:
-				name = NAME(item)[0:length]
-				txt += 10 * " " + "%s" % length
-			elif cfg.search.value == "end" and endlength:
-				name = NAME(item)[-endlength:]
-				txt += 10 * " " + "%s" % endlength
-		self.session.openWithCallback(boundFunction(self.changeItems, mark), VirtualKeyBoard, title=txt, text=name)
+		if item and length:
+			name = NAME(item)[:length] if cfg.search.value == "begin" else NAME(item)[-length:]
+			title += f"{10 * ' '}{length}"
+		self.session.openWithCallback(boundFunction(self.changeItems, mark), VirtualKeyBoard, title=title, text=name)
 
 	def changeItems(self, mark, searchString=None):
 		if searchString:
-			if not cfg.sensitive.value:
-				searchString = searchString.lower()
-			for item in self.list.list:
-				if self.findItem(item, searchString, cfg.sensitive.value, cfg.search.value):
-					if mark:
-						if not SELECTED(item):
-							self.list.toggleItemSelection(item[0])
-					else:
-						if SELECTED(item):
-							self.list.toggleItemSelection(item[0])
+			self.list.setSelected({x[0][2] for x in self.list.list if self.findItem(x, searchString, cfg.search.value)}, mark)
 		self.displaySelectionPars()
 
 	def selectAction(self):
@@ -526,547 +475,308 @@ class MovieManager(Screen, HelpableScreen):
 			self.controlPlayerInfoBar()
 			return
 		menu = []
-		menu.append((_("Copy to..."), 5, _("Copy current file or selected file(s) to directory.")))
-		menu.append((_("Move to..."), 6, _("Move current file or selected file(s) to directory.")))
-		keys = ["5", "6"]
+		keys = []
+
+		def add(key, text, number, description=""):
+			menu.append((text, number, description))
+			keys.append(key or "dummy")
+
+		add("5", _("Copy to..."), 5, _("Copy current file or selected file(s) to directory."))
+		add("6", _("Move to..."), 6, _("Move current file or selected file(s) to directory."))
 		if not self.accross:
-			note = _("\n\nNote: it is not available with use '%s'") % _("Manage files in active bookmarks...")
-			menu.append((_("Rename"), 2, _("Rename current file.") + note))
-			keys += ["2"]
-			menu.append((_("Rename with string replacement"), 3, _("Replace string in selected files. Useful e.g. for changing numbering format of episodes.") + note))
-			keys += [""]
-		menu.append((_("Create directory"), 7, _("Create new directory in current directory.")))
-		keys += ["7"]
+			note = _("\n\nNote: it is not available with '%s'") % _("Manage files in active bookmarks...")
+			add("2", _("Rename"), 2, _("Rename current file.") + note)
+			add("", _("Rename with string replacement"), 3, _("Replace string in selected files. Useful e.g. for changing numbering format of episodes.") + note)
+		if callable(getattr(self.parent, "createDirCallback", None)):
+			add("7", _("Create directory"), 7, _("Create new directory in current directory."))
 		if config.usage.setup_level.index == 2:
-			menu.append((_("Delete"), 8, _("Delete current file or selected file(s).")))
-			keys += ["8"]
+			add("8", _("Delete"), 8, _("Delete current file or selected file(s)."))
 		if cfg.edit_bookmarks.value:
-			menu.append((_("Edit bookmarks..."), 10, _("Display all existing bookmarks in box. Unwanted or unnecessary bookmarks can be removed or edited.")))
-			keys += [""]
-		menu.append((_("Reset playback position"), 15, _("Reset playback position for all marked files in movielist.")))
-		keys += [""]
-
-		if len(self.list.getSelectionsList()):
-			menu.append((_("Play selected..."), 30, _("Playback all selected files.")))
-			keys += ["green"]
+			add("", _("Edit bookmarks..."), 10, _("Display all existing bookmarks in box. Unwanted or unnecessary bookmarks can be removed or edited."))
+		add("", _("Reset playback position"), 15, _("Reset playback position for all marked files in movielist."))
+		if self.list.getSelectionsList():
+			add("green", _("Play selected..."), 30, _("Playback all selected files."))
 		elif self["config"].getCurrent():
-			menu.append((_("Play"), 30, _("Playback current file.")))
-			keys += ["green"]
-		menu.append((_("Sort by..."), 17, _("Set sort type for current movielist.")))
-		keys += ["yellow"]
+			add("green", _("Play"), 30, _("Playback current file."))
+		add("yellow", _("Sort by..."), 17, _("Set sort type for current movielist."))
 		if cfg.manage_all.value:
-			menu.append((_("Update valid bookmarks"), 19, _("Update bookmarks depending on the current mountpoints. If mountpoints sleeping, then it take some time before they wakes up.")))
-			keys += [""]
-			menu.append((_("Manage files in active bookmarks..."), 18, _("Create movielist from all active bookmarks and selected directories. Please, be patient, it take some time. There in 'Options...' it can be limited to some filetypes and can be enabled browsing subdirectories.")))
-			keys += ["red"]
-		menu.append((_("Use sync"), 40))
-		keys += [""]
-		menu.append((_("Save list"), 50, _("Save current movielist to '%s' directory as '.csv' file.") % cfg.csvtarget.value))
-		keys += ["blue"]
+			add("", _("Update valid bookmarks"), 19, _("Update bookmarks depending on the current mount points. If the drives are sleeping, it takes some time before they wake up."))
+			add("red", _("Manage files in active bookmarks..."), 18, _("Create a movie list from all active bookmarks and selected directories. Please be patient, it takes some time. In 'Options...' it can be limited to some file types and subdirectories can be included."))
+		add("", _("Use sync"), 40)
+		add("blue", _("Save list"), 50, _("Save current movielist to '%s' directory as '.csv' file.") % cfg.csvtarget.value)
 		if cfg.duplicates.value:
-			menu.append((_("Show duplicates in CSV file"), 51, _("Checking existing csv file and looking for duplicates in movie names.")))
-			keys += [""]
-		menu.append((_("Show duplicates in list"), 52, _("Checking existing list and looking for duplicates in movie names.")))
-		keys += ["0"]
-		if cfg.removepkl.value and len(self.pklPaths):
-			menu.append((_("Remove local directory setting..."), 60, _("Remove local setting '.e2settings.pkl' in selected directories.")))
-			keys += [""]
-		menu.append((_("Find file"), 55, _("Looking for file in the list. When file is found, then selector is moved on it. In list you can use key '0' for looking next file forward and key '8' for looking next file backward.")))
-		keys += [""]
-#		if self.item_idx is not None:
-#			menu.append((4 * " " + _("Find previous file..."), 56, _("Looking for previous matching file in list.")))
-#			keys += [""]
-#			menu.append((4 * " " + _("Find next file..."), 57, _("Looking for next matching file in list.")))
-#			keys += [""]
-		menu.append((_("Options..."), 20))
-		keys += ["menu"]
-
-		text = _("Select operation:")
-		self.session.openWithCallback(self.menuCallback, ChoiceBox, title=text, list=menu, keys=["dummy" if key == "" else key for key in keys], skin_name="MovieManagerChoiceBox")
+			add("", _("Show duplicates in CSV file"), 51, _("Look for duplicate movie names in an existing csv file."))
+		add("0", _("Show duplicates in list"), 52, _("Look for duplicate movie names in the current list."))
+		if cfg.removepkl.value and self.pklPaths:
+			add("", _("Remove local directory setting..."), 60, _("Remove local setting '.e2settings.pkl' in selected directories."))
+		add("", _("Find file"), 55, _("Search for a file in the list. When it is found, the selector is moved to it. In the list, key '0' searches the next file forward and key '8' the next file backward."))
+		add("menu", _("Options..."), 20)
+		add("info", _("About MovieManager"), 70, _("Version, license and authors."))
+		self.session.openWithCallback(self.menuCallback, MovieManagerChoiceBox, title=_("Select operation:"), list=menu, keys=keys, skin_name="MovieManagerChoiceBox")
 
 	def menuCallback(self, choice):
 		if choice is None:
 			return
-		if choice[1] == 2:
-			self.renameItem()
-		elif choice[1] == 3:
-			self.replaceStringInFilenames()
-		if choice[1] == 5:
-			self.copySelected()
-		elif choice[1] == 6:
-			self.moveSelected()
-		elif choice[1] == 8:
-			self.deleteSelected()
-		elif choice[1] == 10:
-			self.session.open(MovieManagerEditBookmarks)
-		elif choice[1] == 15:
-			self.resetSelected()
-		elif choice[1] == 7:
-			self.createDir()
-		elif choice[1] == 17:
-			self.selectSortby()
-		elif choice[1] == 18:
-			if cfg.refresh_bookmarks.value:
-				print("[MovieManager] reload bookmarks")
-				config.movielist.videodirs.load()
-				print("[MovieManager] bookmarks reloaded")
-			self.accross = cfg.manage_all.value
-			self.getData()
-		elif choice[1] == 19:
+		{
+			2: self.renameItem,
+			3: self.replaceStringInFilenames,
+			5: self.copySelected,
+			6: self.moveSelected,
+			7: self.createDir,
+			8: self.deleteSelected,
+			10: self.openBookmarks,
+			15: self.resetSelected,
+			17: self.selectSortby,
+			18: self.manageBookmarks,
+			19: config.movielist.videodirs.load,
+			20: self.openOptions,
+			30: self.playSelected,
+			40: self.syncDisk,
+			50: self.saveList,
+			51: self.openCsvDuplicates,
+			52: self.selectSearchDuplicates,
+			55: self.findFirstFile,
+			60: self.openPklManager,
+			70: self.openAbout,
+		}[choice[1]]()
+
+	def openBookmarks(self):
+		self.session.open(MovieManagerEditBookmarks)
+
+	def manageBookmarks(self):
+		if cfg.refresh_bookmarks.value:
+			print("[MovieManager] reload bookmarks")
 			config.movielist.videodirs.load()
-		elif choice[1] == 20:
-			def cfgCallBack(choice=False):
-				cfg_after = self.getCfgStatus()
-				if cfg_before != cfg_after:
-					if (cfg_after & 0x20) - (cfg_before & 0x20) < 0: # all -> single
-						self.accross = cfg.manage_all.value
-					path = config.movielist.last_videodir.value
-					if self.accross:
-						path = None
-					self.getData(path)
-				self.displaySelectionPars()
-				self["key_yellow"].setText(_("Sort"))
-			cfg_before = self.getCfgStatus()
-			self.session.openWithCallback(cfgCallBack, MovieManagerCfg)
-		elif choice[1] == 30:
-			self.playSelected()
-		elif choice[1] == 40:
-			cmd = '%s' % "sync -d"
-			if self.container.execute(cmd):
-				print("[MovieManager] failed to execute sync")
-		elif choice[1] == 50:
-			self.saveList()
-		elif choice[1] == 51:
-			def cfgCallBack(choice=False):
-				return
-			filename = self.find_latest_csv(cfg.csvtarget.value)
-			if filename is None:
-				self.session.open(MessageBox, _("The CSV file does not exist or the path is not set correctly!"), type=MessageBox.TYPE_ERROR, timeout=5)
-			else:
-				fullfilename = os.path.join(cfg.csvtarget.value, filename)
-				from .duplicates import duplicatesList
-				self.session.openWithCallback(cfgCallBack, duplicatesList, fullfilename)
-		elif choice[1] == 52:
-			self.selectSearchDuplicates()
-		elif choice[1] == 55:
-			self.findFirstFile()
-		elif choice[1] == 56:
-			self.findReversed()
-		elif choice[1] == 57:
-			self.findNextFile()
-		elif choice[1] == 60:
-			def cfgCallBack(choice=False):
-				return
-			from .pklmanager import pklMovieManager
-			self.session.openWithCallback(cfgCallBack, pklMovieManager, self.pklPaths)
+			print("[MovieManager] bookmarks reloaded")
+		self.accross = cfg.manage_all.value
+		self.getData()
+
+	def openOptions(self):
+		def optionsClosed(*_result):
+			after = self.getCfgStatus()
+			if before != after:
+				self.accross = self.accross and cfg.manage_all.value
+				self.getData(None if self.accross else config.movielist.last_videodir.value)
+			self.displaySelectionPars()
+		before = self.getCfgStatus()
+		self.session.openWithCallback(optionsClosed, MovieManagerCfg)
+
+	def syncDisk(self):
+		if self.container.execute("sync"):
+			print("[MovieManager] failed to execute sync")
+
+	def openCsvDuplicates(self):
+		from .csvlist import latestCsv
+		filename = latestCsv(cfg.csvtarget.value)
+		if filename is None:
+			self.session.open(MessageBox, _("The CSV file does not exist or the path is not set correctly!"), type=MessageBox.TYPE_ERROR, timeout=5)
+		else:
+			from .duplicates import duplicatesList
+			self.session.open(duplicatesList, filename)
+
+	def openPklManager(self):
+		from .pklmanager import pklMovieManager
+		self.session.open(pklMovieManager, self.pklPaths)
+
+	def openAbout(self):
+		from .about import MovieManagerAbout
+		self.session.open(MovieManagerAbout)
 
 	def createDir(self):
 		self.session.openWithCallback(self.parent.createDirCallback, VirtualKeyBoard,
 			title=_("New directory name in '%s'") % config.movielist.last_videodir.value, text="")
 
 	def getCfgStatus(self):
-		s = 0x01 if cfg.subdirs.value else 0
-		s += 0x02 if cfg.other_movies.value else 0
-		s += 0x04 if cfg.audios.value else 0
-		s += 0x08 if cfg.pictures.value else 0
-		s += 0x10 if cfg.dvds.value else 0
-		s += 0x20 if cfg.manage_all.value else 0
-		s += 0x40 if cfg.recordings.value else 0
-		s += 0x80 if cfg.trashcans.value else 0
-		s += 0x100 if cfg.selected_dirs.value else 0
-		s += 0x200 if cfg.selected_dirs_subs.value else 0
-		return s
+		# The list must be read again if one of them is changed.
+		return [x.value for x in (cfg.subdirs, cfg.other_movies, cfg.audios, cfg.pictures, cfg.dvds, cfg.manage_all, cfg.recordings, cfg.trashcans, cfg.selected_dirs, cfg.selected_dirs_subs)]
 
 	def saveList(self):
-		import codecs
-		from datetime import datetime
-
-		def getBoxName():
-			fi = open(HOSTNAME, "r")
-			line = fi.readline().rstrip('\n')
-			fi.close()
-			if len(line):
-				return line
-			return "e2"
-
-		def getItemDuration(service, info, minutes=False):
-			duration = info.getLength(service)
-			if duration < 0:
-				return ""
-			if not minutes:
-				return "%d:%02d:%02d" % (duration // 3600, duration // 60 % 60, duration % 60)
-			return "%d:%02d" % (duration // 60, duration % 60)
-
-		def getItemDate(service, info):
-			return strftime("%Y.%m.%d %H:%M", localtime(info.getInfo(service, iServiceInformation.sTimeCreate)))
-
-		def getItemName(service, info):
-			rec_ref_str = info.getInfoString(service, iServiceInformation.sServiceref)
-			service_name = ServiceReference(rec_ref_str).getServiceName()
-			if not service_name:
-				path = service.getPath().split(' - ')
-				if len(path) >= 3 and path[0][-13:].replace(' ', '').isdigit():
-					return path[1]
-				else:
-					return service_name
-			return service_name
-
-		listfile = LISTFILE.split('.')
+		from .csvlist import csvFilename, writeCsv
 		text = ""
-		msgtime = 5
 		path = cfg.csvtarget.value
-		if not os.path.exists(path):
-			text += _("Set path '%s' is invalid!") % path + "\n"
+		if not os.path.isdir(path):
+			text = _("Set path '%s' is invalid!") % path + "\n"
 			path = "/tmp/"
-			msgtime += 5
-		csvName = "%s%s-%s-%s.%s" % (path, listfile[0], getBoxName(), datetime.now().strftime("%Y%m%d-%H%M%S"), listfile[1])
-
-		fo = open("%s" % csvName, "w")
-		# header #
-		fo.write(codecs.BOM_UTF8.decode())
-		# title #
-		units = cfg.units.value
-		if cfg.csv_extended.value:
-			title = "%s;" % _("name")
-			title += ("%s;" % _("size") if units == "behind" else "%s;" % (_("size [%s]") % units)) if units else ""
-			title += "%s;" % (_("duration [%s]") % cfg.csv_duration.value if cfg.csv_duration.value == _("min") else _("duration")) if cfg.csv_duration.value else ""
-			title += "%s;" % _("path")
-			title += "%s;" % _("service name") if cfg.csv_servicename.value else ""
-			title += "%s;" % _("date") if cfg.csv_date.value else ""
-			title += "%s;" % _("time") if cfg.csv_date.value and "time" in cfg.csv_date.value else ""
-			title = "%s\n" % title.rstrip(';')
-		else:
-			title = ';'.join((_("name"), _("size"), _("path"))) + "\n"
-		fo.write(title)
-		# data #
-		for item in self.list.list:
-			name = NAME(item)
-			service = ITEM(item)
-			path = os.path.split(service.getPath())[0]
-			if cfg.csv_extended.value:
-				info = INFO(item)
-				line = "%s;" % name
-				line += ("%s;" % self.convertSize(SIZE(item)).replace('.', cfg.csv_ds.value) if units == "behind" else "%s;" % self.convertSizeInUnits(SIZE(item), units)).replace('.', cfg.csv_ds.value) if units else ""
-				line += ("%s;" % getItemDuration(service, info, True) if cfg.csv_duration.value == _("min") else "%s;" % getItemDuration(service, info)) if cfg.csv_duration.value else ""
-				line += "%s;" % path
-				line += "%s;" % getItemName(service, info) if cfg.csv_servicename.value else ""
-				if cfg.csv_date.value:
-					tmp = getItemDate(service, info).split()
-					line += "%s;%s;" % (tmp[0], tmp[1]) if "time" in cfg.csv_date.value else "%s;" % tmp[0]
-				line = "%s\n" % line.rstrip(";")
-			else:
-				size = self.convertSize(SIZE(item)).replace('.', cfg.csv_ds.value)
-				line = ';'.join((name, size, path)) + "\n"
-			fo.write(line)
-		fo.close()
-		text += _("List was saved to '%s'") % (gC + csvName + fC)
-		self.session.open(MessageBox, text, type=MessageBox.TYPE_INFO, timeout=msgtime)
+		filename = csvFilename(path)
+		try:
+			writeCsv(filename, [x[0] for x in self.list.list], cfg, self.convertSize)
+		except OSError as err:
+			self.session.open(MessageBox, _("Error") + "\n" + str(err), type=MessageBox.TYPE_ERROR, timeout=5)
+			return
+		text += _("List was saved to '%s'") % filename
+		self.session.open(MessageBox, text, type=MessageBox.TYPE_INFO, timeout=10 if path != cfg.csvtarget.value else 5)
 
 	def selectSortby(self):
-		menu = []
-		for x in cfg.sort.choices.choices:
-			menu.append((x[1], x[0], x[2]))
-		self.session.openWithCallback(self.sortbyCallback, ChoiceBox, title=_("Sort list:"), list=menu, selection=int(cfg.sort.value))
+		self.selectChoice(self.sortbyCallback, _("Sort list:"), cfg.sort)
+
+	def selectChoice(self, callback, title, element):
+		choices = [(text, value, description) for value, text, description in element.choices.choices]
+		self.session.openWithCallback(callback, ChoiceBox, title=title, list=choices, selection=int(element.value))
 
 	def sortbyCallback(self, choice):
-		if choice is None:
-			return
-		self.sortList(int(choice[1]))
+		if choice:
+			self.sortList(int(choice[1]))
 
 	def selectSearchDuplicates(self):
-		menu = []
-		for x in cfg.searchduplicates.choices.choices:
-			menu.append((x[1], x[0], x[2]))
-		self.session.openWithCallback(self.duplicatesCallback, ChoiceBox, title=_("Duplicate detection and display mode:"), list=menu, selection=int(cfg.searchduplicates.value))
+		self.selectChoice(self.duplicatesCallback, _("Duplicate detection and display mode:"), cfg.searchduplicates)
 
 	def duplicatesCallback(self, choice):
-		if choice is None:
+		if not choice:
 			return
-		if choice[1] == "0":
-			mode, comma_index = False, 0
-		elif choice[1] == "1":
-			mode, comma_index = False, 1
-		elif choice[1] == "2":
-			mode, comma_index = False, 2
-		elif choice[1] == "3":
-			mode, comma_index = False, 3
-		elif choice[1] == "4":
-			mode, comma_index = True, 0
-		elif choice[1] == "5":
-			mode, comma_index = True, 1
-		elif choice[1] == "6":
-			mode, comma_index = True, 2
-		elif choice[1] == "7":
-			mode, comma_index = True, 3
-		else:
-			mode, comma_index = True, 2
 		cfg.searchduplicates.value = choice[1]
-		self.markDuplicatesInList(mode, comma_index)
+		cfg.searchduplicates.save()
+		mode, comma_index = divmod(int(choice[1]), 4)  # 0 - 3 marked, 4 - 7 filtered, each with the 1st - 3rd comma or the whole title
+		self.markDuplicatesInList(bool(mode), comma_index)
 
 	def markDuplicatesInList(self, mode=False, comma_index=1):
-		if len(self["config"].list) < len(self.fullList):
-			self["config"].resetList(self.fullList)
+		if self.list.len() < len(self.fullList) or self.list.details:
+			self.list.setItems(self.fullList)
+			self.sortList(int(cfg.sort.value))
 		if mode:
-			self["config"].keepOnlyDuplicates(comma_index)
+			self.list.keepOnlyDuplicates(comma_index, self.duplicateDetails)
+			self.firstItem()
 		else:
-			self["config"].markDuplicates(comma_index)
-			self.displaySelectionPars()
+			self.list.markDuplicates(comma_index)
+		self.displaySelectionPars()
+
+	def duplicateDetails(self, value):
+		# In front of the title, so that the better one of two recordings can be kept.
+		from .csvlist import dateText, durationText
+		service, size, info, time = value
+		return "  ".join(x for x in (dateText(time, "%d.%m.%Y"), durationText(service, info), self.convertSize(size)) if x)
+
+	def fileExtension(self, item):
+		# The name of a file without a meta file is the file name, its extension must not get lost.
+		path = item[1][0].getPath()
+		if os.path.isfile(path + ".meta") or not os.path.isfile(path):
+			return ""
+		return os.path.splitext(path)[1]
+
+	def baseName(self, item):
+		extension = self.fileExtension(item)
+		name = item[0]
+		return name[:-len(extension)] if extension and name.lower().endswith(extension.lower()) else name
 
 	def renameItem(self):
-		if not len(self["config"].list):
-			return
-		# item ... (name, (service, size), index, status)
-		self.extension = ""
-		item = self["config"].getCurrent()
-		if item:
-			name = NAME(item)
-			full_name = os.path.split(ITEM(item).getPath())
-			if full_name == name: # split extensions for files without metafile
-				name, self.extension = os.path.splitext(name)
-		self.session.openWithCallback(self.renameCallback, VirtualKeyBoard, title=_("Rename"), text=name)
+		current = self["config"].getCurrent()
+		if current:
+			item = current[0]  # item ... (name, (service, size, info, time), index, status)
+			self.session.openWithCallback(boundFunction(self.renameCallback, item), VirtualKeyBoard, title=_("Rename"), text=self.baseName(item))
 
-	def renameCallback(self, name):
-		def renameItemInList(mlist, item, newname):
-			a = []
-			for list_item in mlist.list:
-				if list_item[0] == item[0]:
-					list_item[0] = (newname,) + list_item[0][1:]
-					self.position = list_item[0][2]
-				a.append(list_item)
-			return a
+	def renameFile(self, item, name):
+		"""Rename one item, name is without the extension. True if the list must be read again."""
+		def setTitle(meta):
+			# Bytes that are not UTF-8 (old recordings) are written back unchanged.
+			with open(meta, "r+", encoding="utf-8", errors="surrogateescape") as metafile:
+				sid = metafile.readline()
+				metafile.readline()  # the old title
+				rest = metafile.read()
+				metafile.seek(0)
+				metafile.write(f"{sid}{name}\n{rest}")
+				metafile.truncate()
 
-		def reloadNewList(newlist, mlist):
-			index = 0
-			for n in newlist:
-				item = n[0]
-				mlist.list.append(MySelectionEntryComponent(item[0], item[1], index, item[3]))
-				index += 1
-			self.l = MySelectionList(mlist)
-			self.l.setList(mlist)
-			return mlist
-
-		def rename_item(item, newname, mlist):
-			new = renameItemInList(mlist, item, newname)
-			self.clearList()
-			return reloadNewList(new, self.list)
-
+		name = name.replace("\n", " ").strip()
 		if not name:
-			return
-		msg = None
-		name = "".join((name.strip(), self.extension))
-		item = self["config"].getCurrent()
-		if item and ITEM(item):
+			return False
+		path = item[1][0].getPath().rstrip("/")
+		if os.path.isfile(path + ".meta"):
+			setTitle(path + ".meta")
+			self.list.changeItem(item[2], name, item[1])
+			self.fullList = [(name, *x[1:]) if x[2] == item[2] else x for x in self.fullList]
+			filesChanged([path])
+			return False
+		newpath = os.path.join(os.path.dirname(path), name.replace("/", "-") + self.fileExtension(item))
+		if newpath == path:
+			return False
+		print("[MovieManager] rename", path, "to", newpath)
+		renameTogether(path, newpath, self.findSidecars([item])[item[2]])
+		filesChanged([path, newpath])
+		return True
+
+	def renameFiles(self, files):
+		index = self["config"].getSelectedIndex()
+		reload = False
+		errors = []
+		for item, name in files:
+			if isRecording(item[1][0].getPath()):
+				errors.append(self.recordingText(item))
+				continue
 			try:
-				idx = self.getItemIndex(item)
-				path = ITEM(item).getPath().rstrip('/')
-				meta = path + '.meta'
-				if os.path.isfile(meta):
-					metafile = open(meta, "r+")
-					sid = metafile.readline()
-					oldtitle = metafile.readline()
-					rest = metafile.read()
-					metafile.seek(0)
-					metafile.write("%s%s\n%s" % (sid, name, rest))
-					metafile.truncate()
-					metafile.close()
-				else:
-					pathname, filename = os.path.split(path)
-					newpath = os.path.join(pathname, name)
-					print("[MovieManager] rename", path, "to", newpath)
-					os.rename(path, newpath)
-					self.getData(config.movielist.last_videodir.value)
-				self.list = rename_item(item, name, self.list)
-				self["config"].moveToIndex(idx)
+				reload = self.renameFile(item, name) or reload
+			except FileExistsError:
+				errors.append(_("The path %s already exists.") % name)
+			except (OSError, ValueError) as err:
+				print(f"[MovieManager] cannot rename '{item[0]}': {err}")
+				errors.append(f"{_('Error')}\n{err}")
+		if reload:
+			self.getData(config.movielist.last_videodir.value)
+		self["config"].moveToIndex(index)
+		self.displaySelectionPars()
+		self.showErrors(errors)
 
-			except OSError as e:
-				print("Error %s:" % e.errno, e)
-				if e.errno == 17:
-					msg = _("The path %s already exists.") % name
-				else:
-					msg = _("Error") + '\n' + str(e)
-			except Exception as e:
-				import traceback
-				print("[MovieManager] Unexpected error:", e)
-				traceback.print_exc()
-				msg = _("Error") + '\n' + str(e)
-			if msg:
-				self.session.open(MessageBox, msg, type=MessageBox.TYPE_ERROR, timeout=5)
-
+	def renameCallback(self, item, name):
+		if name:
+			self.renameFiles([(item, name)])
 
 	def replaceStringInFilenames(self):
 		def inputStringCallback(inputString):
 			if inputString:
 				def outputStringCallback(outputString):
-					if outputString:
-						self.replaceStringInSeelectedItems(inputString, outputString)
+					if outputString is not None:  # An empty text removes the string.
+						self.replaceStringInSelectedItems(inputString, outputString)
 				self.session.openWithCallback(outputStringCallback, VirtualKeyBoard, title=_("Enter string for replacement '%s' in selected filenames:") % inputString, text="(0")
 		self.session.openWithCallback(inputStringCallback, VirtualKeyBoard, title=_("Enter string for replacement in selected filenames:"), text="(")
 
-	def replaceStringInSeelectedItems(self, inputString, outputString):
-		def renameItemInList(mlist, item, newname):
-			a = []
-			for list_item in mlist.list:
-				if list_item[0] == item + (True,):
-					list_item[0] = (newname,) + list_item[0][1:]
-					self.position = list_item[0][2]
-				a.append(list_item)
-			return a
+	def replaceStringInSelectedItems(self, inputString, outputString):
+		names = [(item, self.baseName(item)) for item in self.selectedItems()]
+		self.renameFiles([(item, name.replace(inputString, outputString)) for item, name in names if inputString in name])
 
-		def reloadNewList(newlist, mlist):
-			index = 0
-			for n in newlist:
-				item = n[0]
-				mlist.list.append(MySelectionEntryComponent(item[0], item[1], index, item[3]))
-				index += 1
-			self.l = MySelectionList(mlist)
-			self.l.setList(mlist)
-			return mlist
+	def findDirectories(self, root):
+		for path, dirs, _files in os.walk(root):
+			# The directories in a DVD, a Blu-ray or the trash can are not read at all.
+			dirs[:] = sorted(x for x in dirs if x not in DISC_FOLDERS and (cfg.trashcans.value or x != ".Trash"))
+			yield os.path.join(path, "")
 
-		def rename_item(item, newname, mlist):
-			new = renameItemInList(mlist, item, newname)
-			self.clearList()
-			return reloadNewList(new, self.list)
-
-		reload = False
-		data = self.list.getSelectionsList()
-		if len(data):
-			idx = self.getItemIndex(self["config"].getCurrent())
-			for item in data:
-				if item:
-					msg = None
-					extension = ""
-					name = item[0]
-					full_name = os.path.split(item[1][0].getPath())
-					if full_name == item[0]: # split extensions for files without metafile
-						name, extension = os.path.splitext(item[0])
-					newname = item[0].replace(inputString, outputString)
-					name = "".join((newname.strip(), extension))
-					if item and item[1][0]:
-						try:
-							path = item[1][0].getPath().rstrip('/')
-							meta = path + '.meta'
-							if os.path.isfile(meta):
-								metafile = open(meta, "r+")
-								sid = metafile.readline()
-								oldtitle = metafile.readline()
-								rest = metafile.read()
-								metafile.seek(0)
-								metafile.write("%s%s\n%s" % (sid, name, rest))
-								metafile.truncate()
-								metafile.close()
-							else:
-								pathname, filename = os.path.split(path)
-								newpath = os.path.join(pathname, name)
-								print("[MovieManager] rename", path, "to", newpath)
-								os.rename(path, newpath)
-								reload = True
-							self.list = rename_item(item, name, self.list)
-						except OSError as e:
-							print("Error %s:" % e.errno, e)
-							if e.errno == 17:
-								msg = _("The path %s already exists.") % name
-							else:
-								msg = _("Error") + '\n' + str(e)
-						except Exception as e:
-							import traceback
-							print("[MovieManager] Unexpected error:", e)
-							traceback.print_exc()
-							msg = _("Error") + '\n' + str(e)
-						if msg:
-							self.session.open(MessageBox, msg, type=MessageBox.TYPE_ERROR, timeout=5)
-			if reload:
-				self.getData(config.movielist.last_videodir.value)
-			self["config"].moveToIndex(idx)
+	def readFiles(self, current_dir=None):
+		if current_dir:
+			roots = [(current_dir, cfg.subdirs.value)]
 		else:
-			if len(self["config"].list):
-				item = self["config"].getCurrent()
-				if item:
-					self.extension = ""
-					name = NAME(item)
-					full_name = os.path.split(ITEM(item).getPath())
-					if full_name == name: # split extensions for files without metafile
-						name, self.extension = os.path.splitext(name)
-					newname = name.replace(inputString, outputString)
-					name = newname.strip()
-					self.renameCallback(name)
+			roots = [(x, cfg.subdirs.value) for x in savedDirs(config.movielist.videodirs)]
+			if not cfg.subdirs.value and cfg.selected_dirs.value:
+				roots += [(x, cfg.selected_dirs_subs.value) for x in savedDirs(cfg.selected_dirs_list)]
+		files = []
+		done = set()
+		reader = MovieList(None, sort_type=MovieList.SORT_GROUPWISE)
+		for root, subdirs in roots:
+			for path in self.findDirectories(root) if subdirs else [os.path.join(root, "")]:
+				directory = os.path.realpath(path)
+				if directory in done:
+					continue  # Bookmarks can overlap, a file must not be in the list twice.
+				done.add(directory)
+				if os.path.exists(os.path.join(path, PKLFILE)):
+					self.pklPaths.append(path.rstrip("/"))
+				ref = eServiceReference("2:0:1:0:0:0:0:0:0:0:" + path.replace(":", "%3a"))
+				if cfg.pictures.value:
+					ref.setName("16384:jpg 16384:jpeg 16384:png 16384:gif 16384:bmp 16384:svg")
+				reader.load(ref, [])  # Not reload(): it connects the list with itself, the memory would never be released.
+				files += reader
+		print(f"[MovieManager] {len(files)} entries in {len(done)} directories")
+		return files
 
 	def getData(self, current_dir=None):
-		def lookDirs(path):
-			paths = []
-			for path, dirs, files in os.walk(path):
-				if path.find("BDMV") != -1:
-					continue
-				if path.find("VIDEO_TS") != -1 or path.find("AUDIO_TS") != -1:
-					continue
-				if not cfg.trashcans.value and path.find(".Trash") != -1:
-					continue
-				if not path.endswith('/'):
-					path += '/'
-				paths.append(path)
-				if PKLFILE in files:
-					self.pklPaths.append(path.rstrip('/'))
-			return paths
-
-		def setCurrentRef(path):
-			currentRef = eServiceReference("2:0:1:0:0:0:0:0:0:0:" + path.replace(':', '%3a'))
-			if cfg.pictures.value:
-				currentRef.setName('16384:jpg 16384:jpeg 16384:png 16384:gif 16384:bmp 16384:svg')
-			return currentRef
-
-		def readDirectory(path):
-			currentRef = setCurrentRef(path)
-			mlist = MovieList(None, sort_type=MovieList.SORT_GROUPWISE)
-			mlist.reload(currentRef, [])
-			return mlist
-
-		def readSubdirs(path):
-			files = []
-			for subdir in lookDirs(path):
-				files += readDirectory(subdir)
-				print("[MovieManager] + added files from %s" % subdir)
-			return files
-
-		def readLists(current_dir=None):
-			files = []
-			if config.movielist.videodirs.saved_value and not current_dir: 	# dirs in videodirs only
-				for path in eval(config.movielist.videodirs.saved_value):
-					if cfg.subdirs.value:					# include directories
-						files += readSubdirs(path)
-					else:							# only current dir
-						files += readDirectory(path)
-					print("[MovieManager] + added files from %s" % path)
-				print("[MovieManager] readed items from directories in bookmarks.")
-				if not cfg.subdirs.value and cfg.selected_dirs.value and cfg.selected_dirs_list.saved_value:
-					for path in eval(cfg.selected_dirs_list.saved_value):
-						files += readSubdirs(path) if cfg.selected_dirs_subs.value else readDirectory(path)
-						print("[MovieManager] + added files from selected directory %s" % "path")
-			elif current_dir:						# current dir only
-				if cfg.subdirs.value:						# include subdirectories
-					files = readSubdirs(current_dir)
-				else:								# only current dir
-					files += readDirectory(current_dir)
-					if os.path.exists(current_dir + PKLFILE):
-						self.pklPaths.append(current_dir)
-				print("[MovieManager] + added files from %s" % current_dir)
-			else:
-				print("[MovieManager] no valid bookmarks!")
-			return files
-
-		if len(self["config"].list):
-			item = self["config"].getCurrent()
-			self.current = ITEM(item)
+		current = self["config"].getCurrent()
+		if current:
+			self.current = ITEM(current)
 		self.pklPaths = []
-		self.clearList()
-		self.list = self.parseMovieList(readLists(current_dir), self.list)
+		self.fullList = self.parseMovieList(self.readFiles(current_dir))  # In the original order, also used after a filtered list of duplicates.
+		self.list.setItems(self.fullList)
 		self.sortList(int(cfg.sort.value))
-		if cfg.position.value:
-			if self.position >= 0:
-				self.position = self.newPositionIndex(self.position)
-		else:
-			self.position = -1
-		self["config"].moveToIndex(self.position)
-		if not self.l.list.len():
-			self.setTitle(_("List of files is empty. Try change filter in setting."))
+		self.position = -1
+		if cfg.position.value and self.current:
+			path = self.current.getPath()
+			self.position = next((position for position, x in enumerate(self.list.list) if ITEM(x).getPath() == path), -1)
+		self["config"].moveToIndex(max(self.position, 0))
+		self.setService()
 
 	def toggleAllSelection(self):
 		if self.played:
@@ -1080,49 +790,24 @@ class MovieManager(Screen, HelpableScreen):
 			self.controlPlayerInfoBar()
 			return
 		self.list.toggleSelection()
-		item = self["config"].getCurrent()
-		if item:
-			size = SIZE(item)
-			selected = SELECTED(item)
-			self.size = self.size + size if selected else self.size - size
-		self.displaySelectionPars(True)
-		if cfg.move_selector.value: # if enabled then move to next item in list
-			idx = self.getItemIndex(item)
-			self["config"].moveToIndex(idx+1)
+		self.displaySelectionPars()
+		if cfg.move_selector.value:
+			self["config"].moveToIndex(min(self["config"].getSelectedIndex() + 1, max(self.list.len() - 1, 0)))
 
-	def displaySelectionPars(self, singleToggle=False):
-		size = ""
-		number = ""
-		selected = len(self.list.getSelectionsList())
-		if selected:
-			if singleToggle:
-				size = self.convertSize(self.size)
-			else:
-				size = self.countSizeSelectedItems()
-			size = _("Size: %s") % size
-			number = _("Selected: %s") % selected
-		else:
-			self.size = 0
-		self["number"].setText(number)
-		self["size"].setText(size)
-
-	def countSizeSelectedItems(self):
-		self.size = 0
-		data = self.list.getSelectionsList()
-		if len(data):
-			for item in data:
-				self.size += item[1][1]
-			return "%s" % self.convertSize(self.size)
-		return ""
+	def displaySelectionPars(self):
+		items = self.list.getSelectionsList()
+		self["number"].setText(_("Selected: %s") % len(items) if items else "")
+		self["size"].setText(_("Size: %s") % self.convertSize(sum(x[1][1] for x in items)) if items else "")
 
 	def setService(self):
 		item = self["config"].getCurrent()
+		self["Service"].newService(ITEM(item) if item else None)
+		self["filesize"].setText(self.convertSize(SIZE(item)) if item else "")
 		if item:
-			self["Service"].newService(ITEM(item))
-			if self.accross or cfg.subdirs.value or cfg.selected_dirs.value:
-				self.setTitle(_("List of files") + ":  %s" % os.path.realpath(ITEM(item).getPath()).rpartition('/')[0])
+			directory = os.path.dirname(ITEM(item).getPath()) if self.accross or cfg.subdirs.value else config.movielist.last_videodir.value
+			self.setTitle(f"{_('List of files')}:  {directory}")
 		else:
-			self["Service"].newService(None)
+			self.setTitle(_("List of files is empty. Try to change the filter in the options."))
 
 	def displayInfo(self):
 		item = self["config"].getCurrent()
@@ -1130,30 +815,8 @@ class MovieManager(Screen, HelpableScreen):
 			self.session.open(MovieManagerFileInfo, item, self.getLastPlayedPosition(item), self.convertSize(SIZE(item)))
 
 	def getLastPlayedPosition(self, item):
-		lastposition = moviePlayState(ITEM(item).getPath() + '.cuts', ITEM(item), LENGTH(item))
-		if lastposition:
-			return "%s%s" % (lastposition, '%')
-		return ""
-
-	def getItemIndex(self, item):
-		index = 0
-		for i in self["config"].list:
-			if i[0] == item[0]:
-				return index
-			index += 1
-		return 0
-
-	def newPositionIndex(self, old_position):
-		index = 0
-		for i in self["config"].list:
-			if i[0][2] == old_position:
-					return index
-			index += 1
-		return 0
-
-	def clearList(self):
-		self.l = self.list
-		self.l.setList([])
+		position = moviePlayState(f"{ITEM(item).getPath()}.cuts", ITEM(item), LENGTH(item))
+		return f"{position}%" if position else ""
 
 	def sortIndex(self):
 		if self.played:
@@ -1162,59 +825,28 @@ class MovieManager(Screen, HelpableScreen):
 		self.selectSortby()
 
 	def sortList(self, sort):
-		if len(self["config"].list):
-			item = self["config"].getCurrent()
-			if sort == 0:	# original input lists - as Default
-				self.list.sort(sortType=2)
-			elif sort == 1:	# a-z
-				self.list.sort(sortType=0)
-			elif sort == 2:	# z-a
-				self.list.sort(sortType=0, flag=True)
-			elif sort == 3:	# selected top
-				self.list.sort(sortType=3, flag=True)
-			elif sort == 4:	# older top
-				self.list.sortItemParts(sortType=3, flag=True)
-			elif sort == 5:	# new top
-				self.list.sortItemParts(sortType=3)
-			elif sort == 6:	# small top
-				self.list.sortItemParts(sortType=1)
-			elif sort == 7:	# large top
-				self.list.sortItemParts(sortType=1, flag=True)
-			elif sort == 8:	# lists and content of lists alphabetically
-				self.list.sortItemParts(sortType=10)
-			elif sort == 9:	# original input lists - as Default - reverted
-				self.list.sort(sortType=2, flag=True)
-			idx = self.getItemIndex(item)
-			self["config"].moveToIndex(idx)
-			config.moviemanager.sort.value = str(sort)
-
-	def timerHidePlayerInfoBar(self):
-		self.hidePlayerInfoBar.stop()
-		self.playerInfoBar.hide()
+		cfg.sort.value = str(sort)
+		current = self["config"].getCurrent()
+		self.list.sortItems(*self.SORTS[sort])
+		if current:
+			index = current[0][2]
+			self["config"].moveToIndex(next((position for position, x in enumerate(self.list.list) if x[0][2] == index), 0))
 
 	def playSelected(self):
-		data = self.list.getSelectionsList()
-		selected = len(data)
-		self.playList = []
-		if not selected:
-			if self["config"].getCurrent():
-				self.playList.append(ITEM(self["config"].getCurrent()))
-			else:
-				return
-		else:
-			for item in data:
-				self.playList.append(item[1][0])
-		self.hidePlayerInfoBar = eTimer()
-		self.hidePlayerInfoBar.callback.append(self.timerHidePlayerInfoBar)
-		self.hideScreen()
-		self.playListItem()
+		self.playList = [x[1][0] for x in self.selectedItems()]
+		if self.playList:
+			self.preview = False
+			self.hideScreen()
+			self.playListItem()
 
 	def playListItem(self):
-		item = self.playList.pop(0)
-		path = item.getPath()
-		ext = os.path.splitext(path)[1].lower()
-		if ext not in IMAGE_EXTENSIONS and ext not in DVD_EXTENSIONS:
-			self.session.nav.playService(item)
+		while self.playList:
+			item = self.playList.pop(0)
+			ext = os.path.splitext(item.getPath())[1].lower()
+			if ext not in IMAGE_EXTENSIONS and ext not in DVD_EXTENSIONS:
+				self.session.nav.playService(item)
+				return
+		self.showScreen()  # Pictures and DVD images are skipped, nothing is left to play.
 
 	def showPlayerInfobar(self):
 		if not self.preview:
@@ -1238,242 +870,224 @@ class MovieManager(Screen, HelpableScreen):
 		self.session.nav.playService(self.playingRef)
 		self.played = False
 
-	def __endOfFile(self):
+	def endOfFile(self):
 		if self.played:
-			if len(self.playList):
-				self.playListItem()
-			else:
-				self.showScreen()
-		elif self.preview:
+			self.playListItem()  # Without a next file the list is shown again.
+		else:
 			self.stopPreview()
 
-	def moveToTrash(self, item):
-		name = item[0]
-		current = item[1][0]
-		cur_path = os.path.realpath(current.getPath())
+	def moveToTrash(self, item, sidecars):
+		"""Returns: moved, is already a file in the trash can, the trash can has a file with this name."""
+		service = item[1][0]
+		path = os.path.realpath(service.getPath())
 		try:
-			trash = Tools.Trashcan.createTrashFolder(cur_path)
-			if cfg.trashcans.value and cur_path.startswith(trash): # plugin does not remove files from the trash can.
-				print("[MovieManager] plugin does not removing files f trash can")
-				return False, True, False
-			else:
-				dest_file = os.path.join(trash, os.path.basename(cur_path))
-				if os.path.exists(dest_file):
-					print("[MovieManager] file already exists in trash can:", dest_file)
-					return False, True, True
-				moveServiceFiles(current, trash, name, allowCopy=False)
-				self.list.removeSelection(item)
-				resumePointsInstance.delResumePoint(current)
-				return True, False, False
-		except FileExistsError as e:
-			print("[MovieManager] file already exists in trash can:", e)
-			return False, True, False
-		except OSError as e:
-			print("[MovieManager] cannot move to trash", e)
-			if e.errno == 18:
-				# This occurs when moving across devices
-				print("[MovieManager] cannot move files on a different disk or system to the trash can")
-			else:
-				print("[MovieManager] cannot move to trash can %s\n%s" % (e.errno, str(e)))
+			trash = createTrashFolder(path)
+			if not trash:
+				print(f"[MovieManager] no trash can for '{path}'")
+				return False, False, False
+			if path.startswith(os.path.join(trash, "")):
+				return False, True, False  # The plugin does not remove files from the trash can.
+			if os.path.lexists(os.path.join(trash, os.path.basename(path))):
+				print(f"[MovieManager] the trash can already has '{path}'")
+				return False, False, True
+			moveServiceFiles(service, trash, item[0], allowCopy=False)
+			self.transferSidecars(moveFiles, sidecars, trash)
+			filesChanged([os.path.join(trash, os.path.basename(path))])
+		except (OSError, ValueError) as err:
+			print(f"[MovieManager] cannot move '{path}' to the trash can: {err}")
 			return False, False, False
-		except Exception as e:
-			print("[MovieManager] Weird error moving to trash", e)
-			# Failed to create trash or move files.
-			print("[MovieManager] cannot move to trash can\n%s" % str(e))
-			return False, False, False
+		return True, False, False
+
+	def useTrash(self):
+		return cfg.move_to_trash.value and config.usage.movielist_trashcan.value
 
 	def deleteSelected(self):
-		def firstConfirmForDelete(choice):
+		data = self.selectedItems()
+		selected = len(data)
+		if not selected:
+			return
+
+		def confirmed(choice):
 			if choice:
-				msg = ngettext("Plugin does not use the trash or check a running recording!\nDo You want continue and delete %s selected file?",
-						"Plugin does not use the trash or check a running recording!\nDo You want continue and delete %s selected files?",
+				msg = ngettext("The trash can is not used, the file cannot be restored!\nDo you want to continue and delete %s selected file?",
+						"The trash can is not used, the files cannot be restored!\nDo you want to continue and delete %s selected files?",
 						selected) % selected
 				self.session.openWithCallback(self.delete, MessageBox, msg, type=MessageBox.TYPE_YESNO, default=False)
-		if self["config"].getCurrent():
-			selected = len(self.list.getSelectionsList())
-			if not selected:
-				selected = 1
-			text = ngettext("Are You sure to delete %s selected file?", "Are You sure to delete %s selected files?", selected) % selected
-			if cfg.move_to_trash.value and config.usage.movielist_trashcan.value:
-				if cfg.trashcans.value:
-					text += "\n" + _(" - items placed in trash can will not be deleted")
-				self.session.openWithCallback(self.delete, MessageBox, text, type=MessageBox.TYPE_YESNO, default=False)
-			else:
-				self.session.openWithCallback(firstConfirmForDelete, MessageBox, text, type=MessageBox.TYPE_YESNO, default=False)
+
+		text = ngettext("Are you sure you want to delete %s selected file?", "Are you sure you want to delete %s selected files?", selected) % selected
+		count = sum(len(x) for x in self.findSidecars(data).values())
+		if count:
+			text += "\n" + ngettext(" - with %s file that belongs to it (subtitle, picture, text)", " - with %s files that belong to them (subtitles, pictures, texts)", count) % count
+		if self.useTrash() and cfg.trashcans.value:
+			text += "\n" + _(" - items placed in trash can will not be deleted")
+		self.session.openWithCallback(self.delete if self.useTrash() else confirmed, MessageBox, text, type=MessageBox.TYPE_YESNO, default=False)
 
 	def delete(self, choice):
-		if choice:
-			data = self.list.getSelectionsList()
-			selected = len(data)
-			if not selected:
-				data = [self["config"].getCurrent()[0]]
-				self.size = SIZE(data)
-				selected = 1
-			deleted = 0
-			trash = 0 # file is placed in trash, do not erase, if it is not enabled
-			exists = 0 # file is in trash, enigma do not erase it
-			for item in data:
-				# item ... (name, (service, size), index, status)
-				if cfg.move_to_trash.value and config.usage.movielist_trashcan.value:
-					erased, intrash, exist = self.moveToTrash(item)
-					if erased:
-						deleted += 1
-					if intrash:
-						trash += 1
-					if exist:
-						exists += 1
-				else:
-					if self.deleteConfirmed(item):
-						deleted += 1
-			self.displaySelectionPars()
-			text = ngettext("Successfuly deleted %(count)s file of %(total)s", "Sucessfuly deleted %(count)s files of %(total)s", deleted) % {"count": deleted, "total": selected}
-			if cfg.trashcans.value and trash:
-				text += "\n" + ngettext("( %s item in trash can was not deleted )", "( %s items in trash can were not deleted )", trash) % trash
-			if exists:
-				text += "\n" + ngettext("( %s item already exists in the trash can, so it cannot be deleted. )", "( %s items already exist in the trash can, so they cannot be deleted. )", exists) % exists
-			self.session.open(MessageBox, text, type=MessageBox.TYPE_INFO, timeout=10)
-			if not len(self.list.list):
-				self.exit()
-
-	def deleteConfirmed(self, item):
-		name = item[0]
-		serviceHandler = eServiceCenter.getInstance()
-		offline = serviceHandler.offlineOperations(item[1][0])
-		try:
-			if offline is None:
-				from enigma import eBackgroundFileEraser
-				eBackgroundFileEraser.getInstance().erase(os.path.realpath(item[1][0].getPath()))
+		data = self.selectedItems()
+		if not choice or not data:
+			return
+		sidecars = self.findSidecars(data)
+		done = []
+		failed = []
+		trash = exists = recording = 0
+		for item in data:  # item ... (name, (service, size, info, time), index)
+			if isRecording(item[1][0].getPath()):
+				recording += 1
+				continue
+			if self.useTrash():
+				deleted, inTrash, exist = self.moveToTrash(item, sidecars[item[2]])
+				trash += inTrash
+				exists += exist
 			else:
-				if offline.deleteFromDisk(0):
-					raise Exception("Offline delete failed")
-			self.list.removeSelection(item)
-			removeItemFromList(self.fullList, item)
-			resumePointsInstance.delResumePoint(item[1][0])
-			return True
-		except Exception as ex:
-			self.session.open(MessageBox, _("Delete failed!") + "\n" + name + "\n" + str(ex), MessageBox.TYPE_ERROR, timeout=3)
+				deleted = self.deleteForever(item, sidecars[item[2]])
+				inTrash = exist = False
+			if deleted:
+				done.append(item)
+				delResumePoint(item[1][0])
+			elif not inTrash and not exist:
+				failed.append(item[0])
+		self.finished(done, sidecars)
+		text = ngettext("Successfully deleted %(count)s file of %(total)s", "Successfully deleted %(count)s files of %(total)s", len(done)) % {"count": len(done), "total": len(data)}
+		if failed:
+			text += "\n".join(["", _("Delete failed!"), *failed[:5]])
+		if recording:
+			text += "\n" + ngettext("( %s running recording was not deleted )", "( %s running recordings were not deleted )", recording) % recording
+		if trash:
+			text += "\n" + ngettext("( %s item in trash can was not deleted )", "( %s items in trash can were not deleted )", trash) % trash
+		if exists:
+			text += "\n" + ngettext("( %s item already exists in the trash can, so it cannot be deleted. )", "( %s items already exist in the trash can, so they cannot be deleted. )", exists) % exists
+		self.session.openWithCallback(self.exitEmpty, MessageBox, text, type=MessageBox.TYPE_INFO, timeout=10)
+
+	def finished(self, items, sidecars):
+		# The files of the items are gone.
+		files = {y for x in items for y in sidecars[x[2]]}
+		if items:
+			filesChanged([x[1][0].getPath() for x in items])
+		self.removeItems(items, files)
+		self.displaySelectionPars()
+		self.setService()
+
+	def exitEmpty(self, *_result):
+		# Only when no message is open: a screen below another one must not be closed.
+		if not self.list.len():
+			self.exit()
+
+	def deleteForever(self, item, sidecars):
+		service = item[1][0]
+		eraser = eBackgroundFileEraser.getInstance()
+		offline = eServiceCenter.getInstance().offlineOperations(service)
+		if offline is None:
+			eraser.erase(os.path.realpath(service.getPath()))
+		elif offline.deleteFromDisk(0):
 			return False
+		for name in sidecars:
+			if os.path.isfile(name):
+				eraser.erase(name)
+		return True
 
 	def copySelected(self):
 		if self["config"].getCurrent():
-			self.selectMovieLocation(title=_("Select destination for copy selected files..."), callback=self.gotCopyMovieDest)
+			self.selectMovieLocation(title=_("Select destination to copy selected files..."), callback=self.gotCopyMovieDest)
 
-	def gotCopyMovieDest(self, choice):
-		if not choice:
-			return
-		dest = os.path.normpath(choice)
-		if dest == config.movielist.last_videodir.value[0:-1]:
-			self.session.open(MessageBox, _("Same source and target directory!"), MessageBox.TYPE_ERROR, timeout=3)
-			return
-
-		toggle = True
-		data = self.list.getSelectionsList()
-		if len(data) == 0:
-			data = [self["config"].getCurrent()[0]]
-			self.size = SIZE(data)
-			toggle = False
-		if not self.isFreeSpace(dest):
-			return
-		if len(data):
-			for item in data:
-				try:
-					# item ... (name, (service, size, info), index, status)
-					copyServiceFiles(item[1][0], dest, item[0])
-					if toggle:
-						self.list.toggleItemSelection(item)
-				except Exception as e:
-					self.session.open(MessageBox, str(e), MessageBox.TYPE_ERROR, timeout=2)
-		self.displaySelectionPars()
+	def gotCopyMovieDest(self, dest):
+		if dest:
+			done, _sidecars, errors = self.transferItems(dest, copyServiceFiles, copyFiles)
+			self.list.setSelected({x[2] for x in done}, False)
+			self.displaySelectionPars()
+			self.showErrors(errors)
 
 	def moveSelected(self):
 		if self["config"].getCurrent():
-			self.selectMovieLocation(title=_("Select destination for move selected files..."), callback=self.gotMoveMovieDest)
+			self.selectMovieLocation(title=_("Select destination to move selected files..."), callback=self.gotMoveMovieDest)
 
-	def gotMoveMovieDest(self, choice):
-		if not choice:
-			return
-		dest = os.path.normpath(choice)
-		src = config.movielist.last_videodir.value
-		if dest == src[0:-1]:
-			self.session.open(MessageBox, _("Same source and target directory!"), MessageBox.TYPE_ERROR, timeout=3)
-			return
-		data = self.list.getSelectionsList()
-		if len(data) == 0:
-			data = [self["config"].getCurrent()[0]]
-			self.size = SIZE(data)
-		if not self.isSameDevice(src, dest):
-			if not self.isFreeSpace(dest):
-				return
-		if len(data):
-			for item in data:
+	def gotMoveMovieDest(self, dest):
+		if dest:
+			done, sidecars, errors = self.transferItems(dest, moveServiceFiles, moveFiles)
+			self.finished(done, sidecars)
+			self.showErrors(errors)
+			if not errors:
+				self.exitEmpty()
+
+	def transferItems(self, dest, transferService, transferFiles):
+		"""Copy or move the selected items. Returns: the transferred items, the files that belong to them, errors."""
+		move = transferFiles is moveFiles
+		data = self.selectedItems()
+		sidecars = self.findSidecars(data)
+		# Nothing is copied when a file is moved on the same device. A list with bookmarks can have several devices.
+		size = sum(x[1][1] for x in data if not (move and self.isSameDevice(os.path.dirname(x[1][0].getPath()), dest)))
+		done = []
+		errors = []
+		if size:
+			try:
+				freeSpace = self.freeSpace(dest)
+			except OSError as err:
+				return done, sidecars, [str(err)]
+			if freeSpace <= size:
+				return done, sidecars, [_("Destination '%s' has only %s free space!") % (dest, self.convertSize(freeSpace) or "0")]
+		for item in data:  # item ... (name, (service, size, info, time), index)
+			path = item[1][0].getPath().rstrip("/")
+			target = os.path.join(dest, os.path.basename(path))
+			if os.path.dirname(path) == dest:
+				errors.append(_("Same source and target directory!"))
+			elif os.path.lexists(target):  # enigma2 copies and moves with "-f", an existing file would be overwritten.
+				errors.append(_("The path %s already exists.") % target)
+			elif move and isRecording(path):
+				errors.append(self.recordingText(item))
+			else:
 				try:
-					# item ... (name, (service, size, info), index, status)
-					moveServiceFiles(item[1][0], dest, item[0])
-					self.list.removeSelection(item)
-				except Exception as e:
-					self.session.open(MessageBox, str(e), MessageBox.TYPE_ERROR, timeout=3)
-		self.displaySelectionPars()
-		if not len(self.list.list):
-			self.exit()
+					transferService(item[1][0], dest, item[0])
+				except OSError as err:
+					errors.append(str(err))
+					continue
+				self.transferSidecars(transferFiles, sidecars[item[2]], dest)
+				filesChanged([target])
+				done.append(item)
+		return done, sidecars, errors
 
 	def isSameDevice(self, src, dest):
-		if os.stat(src).st_dev != os.stat(dest).st_dev:
+		try:
+			return os.stat(src).st_dev == os.stat(dest).st_dev
+		except OSError:
 			return False
-		return True
 
 	def freeSpace(self, path):
 		dev = os.statvfs(path)
-		return dev.f_bfree * dev.f_bsize
-
-	def isFreeSpace(self, dest):
-		free_space = self.freeSpace(dest)
-		if free_space <= self.size:
-			self.session.open(MessageBox, _("On destination '%s' is %s free space only!") % (dest, self.convertSize(free_space)), MessageBox.TYPE_ERROR, timeout=5)
-			return False
-		return True
+		return dev.f_bavail * dev.f_frsize
 
 	def resetSelected(self):
-		if self["config"].getCurrent():
-			toggle = True
-			data = self.list.getSelectionsList()
-			if len(data) == 0:
-				data = [self["config"].getCurrent()[0]]
-				toggle = False
-			if len(data):
-				for item in data:
-					# 0 - name, 1 - (0 - item, 1-size, 2-info), 2-index
-					current = item[1][0]
-					resetMoviePlayState(current.getPath() + ".cuts", current)
-					if toggle:
-						self.list.toggleItemSelection(item)
-			self.displaySelectionPars()
+		items = self.selectedItems()
+		for item in items:
+			resetMoviePlayState(f"{item[1][0].getPath()}.cuts", item[1][0])
+		self.list.setSelected({x[2] for x in items}, False)
+		self.displaySelectionPars()
 
 	def exit(self):
 		if self.played:
 			def confirmExit(choice):
 				if choice:
-					if self.playerInfoBar.shown:
-						self.playerInfoBar.hide()
-					self.show()
-					self.session.nav.playService(self.playingRef)
-					self.played = False
-			self.session.openWithCallback(confirmExit, MessageBox, _("Close playback?"), simple=True)
-		else:
-			self.playerInfoBar.doClose()
-			self.session.nav.playService(self.playingRef)
-			config.moviemanager.sort.save()
-			self.close()
-			self.parent.reloadList()
+					self.showScreen()
+			self.session.openWithCallback(confirmExit, MessageBox, _("Close playback?"), skin_name="MessageBoxSimple")
+			return
+		self.session.nav.playService(self.playingRef)
+		cfg.sort.save()
+		reloadList = getattr(self.parent, "reloadList", None)
+		if not callable(reloadList):
+			# EMC opens plugins from its menu and caches the underlying movie list.
+			reloadList = getattr(getattr(self.parent, "mselection", None), "reloadListWithoutCache", None)
+		self.close()
+		if callable(reloadList):
+			reloadList()
 
 	def selectMovieLocation(self, title, callback):
-		bookmarks = [("(" + _("Other") + "...)", None)]
-		for d in cfg.bookmarks.value:
-			d = os.path.normpath(d)
-			bookmarks.append((d, d))
-		buildMovieLocationList(bookmarks)
+		locations = [(x, x) for x in map(os.path.normpath, cfg.bookmarks.value)]
+		buildMovieLocationList(locations)
+		locations = {path: text for text, path in locations}  # Every directory once.
+		space = localFreeSpace(locations)
+		choices = [(f"({_('Other')}...)", None)]
+		choices += [(f"{text}  ({_('%s free') % self.convertSize(space[path])})" if space.get(path) else text, path) for path, text in locations.items()]
 		self.onMovieSelected = callback
 		self.movieSelectTitle = title
-		self.session.openWithCallback(self.gotMovieLocation, ChoiceBox, title=title, list=bookmarks)
+		self.session.openWithCallback(self.gotMovieLocation, ChoiceBox, title=title, list=choices)
 
 	def gotMovieLocation(self, choice):
 		if not choice:
@@ -1494,350 +1108,221 @@ class MovieManager(Screen, HelpableScreen):
 		del self.onMovieSelected
 
 	def rememberMovieLocation(self, where):
-		if where in last_selected_dest:
-			last_selected_dest.remove(where)
-		last_selected_dest.insert(0, where)
-		if len(last_selected_dest) > 5:
-			del last_selected_dest[-1]
+		last_selected_dest[:] = [where, *(x for x in last_selected_dest if x != where)][:5]
 
 	def convertSize(self, filesize):
 		if filesize:
-			if filesize >= 104857600000:
-				return _("%.0f GB") % (filesize / 1073741824.0)
-			elif filesize >= 1073741824:
-				return _("%.2f GB") % (filesize / 1073741824.0)
-			elif filesize >= 1048576:
-				return _("%.0f MB") % (filesize / 1048576.0)
-			elif filesize >= 1024:
-				return _("%.0f kB") % (filesize / 1024.0)
+			if filesize >= 107374182400:  # 100 GB
+				return _("%.0f GB") % (filesize / 1073741824)
+			if filesize >= 1073741824:
+				return _("%.2f GB") % (filesize / 1073741824)
+			if filesize >= 1048576:
+				return _("%.0f MB") % (filesize / 1048576)
+			if filesize >= 1024:
+				return _("%.0f kB") % (filesize / 1024)
 			return _("%d B") % filesize
 		return ""
 
-	def convertSizeInUnits(self, filesize, units):
-		if filesize:
-			if units == "GB":
-				return "%.2f" % (filesize / 1073741824.0)
-			elif units == "MB":
-				return "%.0f" % (filesize / 1048576.0)
-			elif units == "kB":
-				return "%.0f" % (filesize / 1024.0)
-			else:
-				return "%d" % filesize
-		return ""
-
-	def find_latest_csv(self, directory):
-		try:
-			files = [f for f in os.listdir(directory) if f.startswith("movies-") and f.endswith(".csv") and os.path.isfile(os.path.join(directory, f))]
-			if files:
-				latest_file = max(files, key=lambda f: os.path.getmtime(os.path.join(directory, f)))
-				latest_file_name = latest_file
-			else:
-				latest_file_name = None
-			return latest_file_name
-		except Exception as e:
-			print("ERROR while searching for the file:", e)
-			return None
-
 	def csfd(self):
-		def isCSFD():
-			try:
-				if cfg.csfdtype.value == "CSFD":
-					from Plugins.Extensions.CSFD.plugin import CSFD
-				else:
-					from Plugins.Extensions.CSFDLite.plugin import CSFDLite
-			except ImportError:
-				self.session.open(MessageBox, _("The %s plugin is not installed!\nPlease install it." % cfg.csfdtype.value), type=MessageBox.TYPE_INFO, timeout=5)
-				return False
+		try:
+			if cfg.csfdtype.value == "CSFD":
+				from Plugins.Extensions.CSFD.plugin import CSFD
 			else:
-				return True
-		if isCSFD():
-			event = self["config"].getCurrent()
-			if event:
-				if cfg.csfdtype.value == "CSFD":
-					from Plugins.Extensions.CSFD.plugin import CSFD
-					self.session.open(CSFD, event[0][0])
-				else:
-					from Plugins.Extensions.CSFDLite.plugin import CSFDLite
-					self.session.open(CSFDLite, event[0][0])
+				from Plugins.Extensions.CSFDLite.plugin import CSFDLite as CSFD
+		except ImportError:
+			self.session.open(MessageBox, _("The %s plugin is not installed!\nPlease install it.") % cfg.csfdtype.value, type=MessageBox.TYPE_INFO, timeout=5)
+			return
+		event = self["config"].getCurrent()
+		if event:
+			self.session.open(CSFD, event[0][0])
 
-	def MessageBoxNM(self, text="", delay=1):
-		msgNM = getattr(self.session, 'msgNM', None)
-		if msgNM:
-			self.session.deleteDialog(msgNM)
-			del self.session.msgNM
-		else:
-			if self.session is not None:
-				self.msgNM = self.session.instantiateDialog(MovieManagerNonModalMessageBoxDialog, text=text, delay=delay)
-				self.msgNM.show()
 
-def MyMovieLocationBox(session, text, dir, filename="", minFree=None):
+def MyMovieLocationBox(session, text, currDir):
 	config.movielist.videodirs.load()
-	return LocationBox(session, text=text, filename=filename, currDir=dir, bookmarks=config.movielist.videodirs, autoAdd=cfg.add_bookmark.value, editDir=True, inhibitDirs=defaultInhibitDirs, minFree=minFree)
+	return LocationBox(session, text=text, currDir=currDir, bookmarks=config.movielist.videodirs, autoAdd=cfg.add_bookmark.value, editDir=True, inhibitDirs=defaultInhibitDirs)
 
 
-class MovieManagerCfg(Screen, ConfigListScreen):
+class MovieManagerCfg(Setup):
 	def __init__(self, session):
-		Screen.__init__(self, session)
-		self.skinName = ["MovieManagerCfg", "Setup"]
-		self.setup_title = "%s %s - %s" % (_("MovieManager"), _("v.%s") % VERSION, _("Options..."))
-		self.setTitle(self.setup_title)
+		Setup.__init__(self, session, setup="MovieManager")
+		self.setTitle(f"{_('MovieManager')} - {_('Options')}")
 
-		self["key_red"] = Label(_("Cancel"))
-		self["key_green"] = Label(_("OK"))
-		self["description"] = Label("")
-
-		self["actions"] = ActionMap(["SetupActions", "ColorActions"],
-		{
-			"green": self.save,
-			"ok": self.ok,
-			"red": self.exit,
-			"cancel": self.exit
-		}, -2)
+	def createSetup(self):  # Also called after a change of a value.
+		current = self["config"].getCurrent()
 		self.list = []
-		self.onChangedEntry = []
-		ConfigListScreen.__init__(self, self.list, session=session, on_change=self.changedEntry)
-		self.loadMenu()
 
-	def loadMenu(self):
-		self.list = []
+		def add(*entry):
+			self.list.append(entry)
+
 		dx = 4 * " "
 		dx2 = 8 * " "
-		self.search = _("Search in group selection by")
 		note = "\n" + _("(Note: change will cancel all selections.)")
-		self.list.append((self.search, cfg.search, _("You can set what will group selection use - start of title, end of title or contains in title.")))
+		add(_("Search in group selection by"), cfg.search, _("You can set what the group selection uses: the start of the title, the end of the title or a text in the title."))
 		if cfg.search.value == "begin":
-			self.list.append((_("Pre-fill first 'n' filename chars to virtual keyboard"), cfg.length, _("You can set the number of letters from the beginning of the current file name as the text pre-filled into virtual keyboard for easier input via group selection. For 'group selection' use 'CH+/CH-' buttons.")))
+			add(_("Pre-fill first 'n' filename chars to virtual keyboard"), cfg.length, _("You can set the number of letters from the beginning of the current file name as the text pre-filled into virtual keyboard for easier input via group selection. For 'group selection' use 'CH+/CH-' buttons."))
 		elif cfg.search.value == "end":
-			self.list.append((_("Pre-fill last 'n' filename chars to virtual keyboard"), cfg.endlength, _("You can set the number of letters from the end of the current file name as the text pre-filled into virtual keyboard for easier input via group selection. For 'group selection' use 'CH+/CH-' buttons.")))
-		self.list.append((_("Compare case sensitive"), cfg.sensitive, _("Sets whether to distinguish between uper case and lower case for searching.")))
-		self.list.append((_("Use target directory as bookmark"), cfg.add_bookmark, _("Set 'yes' if You want add target directories into bookmarks.")))
-		self.list.append((_("Enable 'Edit bookmark...'"), cfg.edit_bookmarks, _("Enable in menu utility for edit bookmarks.")))
-		self.list.append((_("Enable 'Remove local directory setting...'"), cfg.removepkl, _("Enable item for delete local directory setting in menu. It depends on displayed directories in movielist.")))
-		self.list.append((_("Enable 'Show duplicates'"), cfg.duplicates, _("Enable item for checking existing csv file and looking for duplicates in movie names.")))
-		self.manage_all = _("Enable 'Manage files in active bookmarks...'")
-		self.list.append((self.manage_all, cfg.manage_all, _("Enable in menu item for manage movies in all active bookmarks as one list.") + note))
-		self.subdirs = _("Including subdirectories")
-		self.selected_dirs = dx + _("Including selected directories")
-		self.selDir = dx2 + _("Directories list")
+			add(_("Pre-fill last 'n' filename chars to virtual keyboard"), cfg.endlength, _("You can set the number of letters from the end of the current file name as the text pre-filled into virtual keyboard for easier input via group selection. For 'group selection' use 'CH+/CH-' buttons."))
+		add(_("Compare case sensitive"), cfg.sensitive, _("Sets whether to distinguish between upper case and lower case for searching."))
+		add(_("Use target directory as bookmark"), cfg.add_bookmark, _("Set 'yes' if you want to add target directories to the bookmarks."))
+		add(_("Enable 'Edit bookmark...'"), cfg.edit_bookmarks, _("Enable the menu item to edit bookmarks."))
+		add(_("Enable 'Remove local directory setting...'"), cfg.removepkl, _("Enable the menu item to delete local directory settings. It depends on the directories shown in the list."))
+		add(_("Enable 'Show duplicates'"), cfg.duplicates, _("Enable the menu item to look for duplicate movie names in an existing csv file."))
+		add(_("Enable 'Manage files in active bookmarks...'"), cfg.manage_all, _("Enable the menu item to manage the movies in all active bookmarks as one list.") + note)
 		if cfg.manage_all.value and not cfg.subdirs.value:
-				self.list.append((self.selected_dirs, cfg.selected_dirs, _("Items from selected directories will be added into list created with 'Manage files in active bookmarks...' too.") + note))
-				if cfg.selected_dirs.value:
-					self.list.append((self.selDir, cfg.selected_dirs_text, _("Press 'OK' and select directories as bookmarks.")))
-					self.list.append((dx2 + _("Including subdirectories"), cfg.selected_dirs_subs, _("Items from subdirectories selected directories will be added into list too.") + note))
-		self.list.append((self.subdirs, cfg.subdirs, _("If enabled, then will be used subdirectories too (it will take longer).") + note))
+			add(dx + _("Including selected directories"), cfg.selected_dirs, _("Items from the selected directories are added to the list created with 'Manage files in active bookmarks...', too.") + note)
+			if cfg.selected_dirs.value:
+				add(dx2 + _("Directories list"), cfg.selected_dirs_text, _("Press 'OK' and select directories as bookmarks."))
+				add(dx2 + _("Including subdirectories"), cfg.selected_dirs_subs, _("Items from subdirectories of the selected directories are added to the list, too.") + note)
+		add(_("Including subdirectories"), cfg.subdirs, _("If enabled, subdirectories are used, too (it will take longer).") + note)
 		if cfg.subdirs.value:
-			self.list.append((dx + _("Include trashcans"), cfg.trashcans, _("Items from trashcans will be added into list too.") + note))
-		self.list.append((_("Recordings"), cfg.recordings, _("If enabled, then will be added recordings into list.") + note))
-		self.list.append((_("Other movie files"), cfg.other_movies, _("If enabled, then will be added other movie files into list.") + note))
-		self.list.append((_("Audio files"), cfg.audios, _("If enabled, then will be added audio files into list.") + note))
-		self.list.append((_("DVD images"), cfg.dvds, _("If enabled, then will be added dvd image files into list.") + note))
-		self.list.append((_("Pictures"), cfg.pictures, _("If enabled, then will be added pictures into list.") + note))
-		self.list.append((_("To maintain selector position"), cfg.position, _("If enabled, then will be on start maintained selector position in items list.")))
-		self.list.append((_("Refresh bookmaks"), cfg.refresh_bookmarks, _("Enable refresh bookmarks before each 'Manage files in active bookmarks'. It will add extra time.")))
-		self.csv_path = _("Path for 'csv' file")
-		self.list.append((self.csv_path, cfg.csvtarget, _("Select directory to save 'csv' file.")))
-		self.list.append((_("Decimal separator"), cfg.csv_ds, _("Used separator for decimal numbers in 'csv' file for filesizes.")))
-		self.csv_extended = _("Save extended list")
-		self.list.append((self.csv_extended, cfg.csv_extended, _("Save extended '.csv' filelist with more data. It spend more time.")))
+			add(dx + _("Include trash cans"), cfg.trashcans, _("Items from trash cans are added to the list, too.") + note)
+		add(_("Recordings"), cfg.recordings, _("If enabled, recordings are added to the list.") + note)
+		add(_("Other movie files"), cfg.other_movies, _("If enabled, other movie files are added to the list.") + note)
+		add(_("Audio files"), cfg.audios, _("If enabled, audio files are added to the list.") + note)
+		add(_("DVD images"), cfg.dvds, _("If enabled, DVD image files are added to the list.") + note)
+		add(_("Pictures"), cfg.pictures, _("If enabled, pictures are added to the list.") + note)
+		add(_("Keep selector position"), cfg.position, _("If enabled, the selector stays on the same file when the plugin is started."))
+		add(_("Refresh bookmarks"), cfg.refresh_bookmarks, _("Enable refresh bookmarks before each 'Manage files in active bookmarks'. It will add extra time."))
+		add(_("Path for 'csv' file"), cfg.csvtarget, _("Select directory to save 'csv' file."))
+		add(_("Decimal separator"), cfg.csv_ds, _("Separator for the decimal numbers of the file sizes in the 'csv' file."))
+		add(_("Save extended list"), cfg.csv_extended, _("Save an extended '.csv' file list with more data. It takes more time."))
 		if cfg.csv_extended.value:
-			self.list.append((dx + _("Duration"), cfg.csv_duration, _("Add duration in hours or minuts into extended list. It extends list creation.")))
-			self.list.append((dx + _("Size and units"), cfg.units, _("Add filesize in used units to extended list.")))
-			self.list.append((dx + _("Date"), cfg.csv_date, _("Add date or time into extended list.")))
-			self.list.append((dx + _("Service name"), cfg.csv_servicename, _("Add service name into extended list.")))
+			add(dx + _("Duration"), cfg.csv_duration, _("Add the duration in hours or minutes to the extended list. Creating the list takes longer."))
+			add(dx + _("Size and units"), cfg.units, _("Add the file size in the selected unit to the extended list."))
+			add(dx + _("Date"), cfg.csv_date, _("Add date or time to the extended list."))
+			add(dx + _("Service name"), cfg.csv_servicename, _("Add the service name to the extended list."))
 		if config.usage.movielist_trashcan.value:
-			self.list.append((_("Use trash can"), cfg.move_to_trash, _("Deleted files will be moved to trash can.")))
-		self.list.append((_("Move selector to next item"), cfg.move_selector, _("Press 'OK' button moves the selector to next item in the list.")))
-		self.list.append((_("Search file by"), cfg.find_title_text, _("Search file by text at beginning of the title or by contain text in the title.")))
-		self.list.append((_("Search around"), cfg.around, _("Searching file in list still around.")))
-		self.bookmarks = _("Target directories")
-		self.list.append((self.bookmarks, cfg.bookmarks_text, _("Press 'OK' and set target directories as bookmarks for easier selection of target when copying and moving files.")))
-		self.list.append((_("CSFD plugin version"), cfg.csfdtype, _("Use CSFD or CSFD Lite plugin version.")))
+			add(_("Use trash can"), cfg.move_to_trash, _("Deleted files will be moved to trash can."))
+		add(_("Include files of the movie"), cfg.sidecars, _("Subtitles, pictures and texts with the name of the movie are copied, moved, renamed and deleted together with it."))
+		add(_("Move selector to next item"), cfg.move_selector, _("The 'OK' button moves the selector to the next item in the list."))
+		add(_("Search file by"), cfg.find_title_text, _("Search files by the text at the beginning of the title or anywhere in the title."))
+		add(_("Wrap-around search"), cfg.around, _("Continue the search at the other end of the list."))
+		add(_("Target directories"), cfg.bookmarks_text, _("Press 'OK' and set target directories as bookmarks for easier selection of target when copying and moving files."))
+		add(_("CSFD plugin version"), cfg.csfdtype, _("Use CSFD or CSFD Lite plugin version."))
+		self["config"].setList(self.list)
+		self.moveToItem(current)
 
-		self["config"].list = self.list
+	def keySelect(self):
+		if not self.openLocations():
+			Setup.keySelect(self)
 
-	# Summary - for (LCD):
-	def changedEntry(self):
-		current = self["config"].getCurrent()[0]
-		if current in (self.search, self.csv_extended, self.subdirs, self.selected_dirs, self.manage_all):
-			if cfg.manage_all.value and current is self.subdirs: # hold selector position on subdirs item, when is changed
-				dx = (-3 if cfg.selected_dirs.value else -1) if cfg.subdirs.value else (3 if cfg.selected_dirs.value else 1)
-				self["config"].setCurrentIndex(self["config"].getCurrentIndex() + dx)
-			self.loadMenu()
-		for x in self.onChangedEntry:
-			x()
+	def keyOK(self):  # The name of keySelect() in openHDF.
+		if not self.openLocations():
+			Setup.keyOK(self)
 
-	def getCurrentEntry(self):
-		self["description"].setText(self["config"].getCurrent()[2])
-		return self["config"].getCurrent()[0]
+	def openLocations(self):
+		"""True if the current item opens a selection of directories."""
+		def targetSelected(directory):
+			if directory:
+				cfg.csvtarget.value = directory
+				self["config"].invalidateCurrent()
 
-	def getCurrentValue(self):
-		return str(self["config"].getCurrent()[1].getText())
-
-	def createSummary(self):
-		from Screens.Setup import SetupSummary
-		return SetupSummary
-	###
-
-	def ok(self):
-		current = self["config"].getCurrent()[0]
-		if current == self.selDir:
-			def pathSelected(res):
-				return
-			self.session.openWithCallback(pathSelected, LocationBox, text=_("Create bookmark for selected directory:"), currDir=config.movielist.last_videodir.getValue(), bookmarks=cfg.selected_dirs_list)
-		elif current == self.csv_path:
-			def targetDirSelected(res):
-				if res is not None:
-					cfg.csvtarget.value = res
-			inhibitDirs = ["/autofs", "/bin", "/boot", "/dev", "/etc", "/lib", "/proc", "/sbin", "/sys", "/usr"]
-			self.session.openWithCallback(targetDirSelected, LocationBox, text=_("Select directory to save 'csv' file:"), currDir=cfg.csvtarget.value, autoAdd=False, editDir=True, inhibitDirs=inhibitDirs)
-		elif current == self.bookmarks:
-			def pathSelected(res):
-				return
-			self.session.openWithCallback(pathSelected, LocationBox, text=_("Create target directories as bookmarks for copy and move:"), currDir=config.movielist.last_videodir.getValue(), bookmarks=cfg.bookmarks)
+		item = self["config"].getCurrent()[1]
+		currDir = config.movielist.last_videodir.value
+		if item is cfg.selected_dirs_text:  # The box saves the bookmarks itself.
+			self.session.open(LocationBox, text=_("Create bookmark for selected directory:"), currDir=currDir, bookmarks=cfg.selected_dirs_list)
+		elif item is cfg.bookmarks_text:
+			self.session.open(LocationBox, text=_("Create target directories as bookmarks for copy and move:"), currDir=currDir, bookmarks=cfg.bookmarks)
+		elif item is cfg.csvtarget:
+			self.session.openWithCallback(targetSelected, LocationBox, text=_("Select directory to save 'csv' file:"), currDir=cfg.csvtarget.value, autoAdd=False, editDir=True, inhibitDirs=["/autofs", "/bin", "/boot", "/dev", "/etc", "/lib", "/proc", "/sbin", "/sys", "/usr"])
 		else:
-			self.keySave()
-
-	def save(self):
-		self.keySave()
-
-	def exit(self):
-		self.keyCancel()
+			return False
+		return True
 
 
-class MovieManagerEditBookmarks(Screen, HelpableScreen):
-	skin = """
-	<screen name="MovieManager" position="center,center" size="600,390" title="List of bookmarks">
-		<ePixmap name="red"    position="0,0"   zPosition="2" size="140,40" pixmap="skin_default/buttons/red.png" transparent="1" alphatest="on"/>
-		<ePixmap name="green"  position="140,0" zPosition="2" size="140,40" pixmap="skin_default/buttons/green.png" transparent="1" alphatest="on"/>
-		<ePixmap name="yellow" position="280,0" zPosition="2" size="140,40" pixmap="skin_default/buttons/yellow.png" transparent="1" alphatest="on"/>
-		<ePixmap name="blue"   position="420,0" zPosition="2" size="140,40" pixmap="skin_default/buttons/blue.png" transparent="1" alphatest="on"/>
-		<widget name="key_red" position="0,0" size="140,40" valign="center" halign="center" zPosition="4"  foregroundColor="white" font="Regular;20" transparent="1" shadowColor="background" shadowOffset="-2,-2"/>
-		<widget name="key_green" position="140,0" size="140,40" valign="center" halign="center" zPosition="4"  foregroundColor="white" font="Regular;20" transparent="1" shadowColor="background" shadowOffset="-2,-2"/>
-		<widget name="key_yellow" position="280,0" size="140,40" valign="center" halign="center" zPosition="4"  foregroundColor="white" font="Regular;20" transparent="1" shadowColor="background" shadowOffset="-2,-2"/>
-		<widget name="key_blue" position="420,0" size="140,40" valign="center" halign="center" zPosition="4"  foregroundColor="white" font="Regular;20" transparent="1" shadowColor="background" shadowOffset="-2,-2"/>
-		<widget name="config" position="5,50" zPosition="2" size="590,300" foregroundColor="white" scrollbarMode="showOnDemand"/>
-		<ePixmap pixmap="skin_default/div-h.png" position="5,355" zPosition="2" size="590,2"/>
-		<widget name="description" position="5,360" zPosition="2" size="590,25" valign="center" halign="left" font="Regular;22" foregroundColor="white"/>
-	</screen>
-	"""
-
+class MovieManagerEditBookmarks(ListScreen):
 	def __init__(self, session):
-		Screen.__init__(self, session)
-		HelpableScreen.__init__(self)
-		self.skinName = ["MovieManagerCfg", "Setup"]
-		self.session = session
-
-		self.setTitle(_("List of bookmarks"))
-
-		self.list = MySelectionList([])
-		if self.loadAllMovielistVideodirs():
-			index = 0
-			for bookmark in eval(config.movielist.videodirs.saved_value):
-				self.list.addSelection(bookmark, bookmark, index, False)
-				index += 1
+		ListScreen.__init__(self, session, _("List of bookmarks"))
+		bookmarks = savedDirs(config.movielist.videodirs)
+		if bookmarks:
+			config.movielist.videodirs.locations = [[x, x, True, False] for x in bookmarks]  # also those that are not mounted
+		self.list = MySelectionList()
+		self.list.setItems([(x, x, index, False) for index, x in enumerate(bookmarks)])
 		self["config"] = self.list
+		self.sort = 0
 
 		self["OkCancelActions"] = HelpableActionMap(self, "OkCancelActions",
 			{
 			"cancel": (self.exit, _("Close")),
-			"ok": (self.list.toggleSelection, _("Add or remove item of selection")),
+			"ok": (self.toggleSelection, _("Add or remove item of selection")),
 			})
 		self["MovieManagerActions"] = HelpableActionMap(self, "MovieManagerActions",
 			{
 			"red": (self.exit, _("Close")),
 			"green": (self.deleteSelected, _("Delete selected")),
 			"yellow": (self.editCurrent, _("Edit current bookmark")),
-			"blue": (self.list.toggleAllSelection, _("Invert selection")),
+			"blue": (self.toggleAllSelection, _("Invert selection")),
 			"info": (self.sortList, _("Sort list")),
 			}, -2)
-
-		self["key_red"] = Button(_("Cancel"))
-		self["key_green"] = Button(_("Delete"))
-		self["key_yellow"] = Button(_("Edit"))
-		self["key_blue"] = Button(_("Inversion"))
-
-		self.sort = 0
-		self["description"] = Label(_("Use 'OK' to select multiple items. List can be sorted with 'Info/Epg'."))
+		self["key_red"].setText(_("Cancel"))
+		self["key_green"].setText(_("Delete"))
+		self["key_yellow"].setText(_("Edit"))
+		self["key_blue"].setText(_("Inversion"))
+		self["description"].setText(_("Use 'OK' to select multiple items. List can be sorted with 'Info/Epg'."))
 		self["config"].onSelectionChanged.append(self.bookmark)
 
-	def loadAllMovielistVideodirs(self):
-		if config.movielist.videodirs.saved_value:
-			sv = config.movielist.videodirs.saved_value
-			tmp = eval(sv)
-			locations = [[x, None, False, False] for x in tmp]
-			for x in locations:
-				x[1] = x[0]
-				x[2] = True
-			config.movielist.videodirs.locations = locations
-			return True
-		return False
+	def selectedItems(self):
+		current = self["config"].getCurrent()
+		return self.list.getSelectionsList() or ([current[0][:3]] if current else [])
+
+	def toggleSelection(self):
+		self.list.toggleSelection()
+		self.bookmark()
+
+	def toggleAllSelection(self):
+		self.list.toggleAllSelection()
+		self.bookmark()
 
 	def bookmark(self):
-		if len(self["config"].list):
-			item = self["config"].getCurrent()
-			if item:
-				self["description"].setText("%s" % NAME(item))
-		else:
-			self["description"].setText("")
-		self["key_yellow"].setText(_("Edit") if len(self.list.getSelectionsList()) <= 1 else "")
+		item = self["config"].getCurrent()
+		self["description"].setText(NAME(item) if item else "")
+		self["key_yellow"].setText(_("Edit") if len(self.selectedItems()) == 1 else "")
 
 	def sortList(self):
-		if self.sort == 0:	# z-a
-			self.list.sort(sortType=0, flag=True)
-			self.sort = 1
-		elif self.sort == 1:
-			if len(self.list.getSelectionsList()):	# selected top
-				self.list.sort(sortType=3, flag=True)
-				self.sort = 2
-			else:		# a-z
-				self.list.sort(sortType=0)
-				self.sort = 0
-		elif self.sort == 2:	# a-z
-			self.list.sort(sortType=0)
-			self.sort = 0
-		self["description"].setText(_("Sorted from Z to A.") if self.sort == 1 else _("Selected top.") if self.sort == 2 else _("Sorted from A to Z."))
+		# A - z, z - a and, with a selection, selected top.
+		self.sort = (self.sort + 1) % (3 if self.list.getSelectionsList() else 2)
+		if self.sort == 2:
+			self.list.sortItems(lambda x: x[3], True)
+		else:
+			self.list.sortItems(lambda x: alphabeticSortKey(x[0]), self.sort == 1)
+		self["description"].setText((_("Sorted from A to Z."), _("Sorted from Z to A."), _("Selected top."))[self.sort])
 
 	def deleteSelected(self):
-		if self["config"].getCurrent():
-			selected = len(self.list.getSelectionsList())
-			if not selected:
-				selected = 1
-			msg = ngettext("Are You sure to delete %s selected bookmark?", "Are You sure to delete %s selected bookmarks?", selected) % selected
+		selected = len(self.selectedItems())
+		if selected:
+			msg = ngettext("Are you sure you want to delete %s selected bookmark?", "Are you sure you want to delete %s selected bookmarks?", selected) % selected
 			self.session.openWithCallback(self.delete, MessageBox, msg, type=MessageBox.TYPE_YESNO, default=False)
 
 	def delete(self, choice):
 		if choice:
-			bookmarks = config.movielist.videodirs.value
-			data = self.list.getSelectionsList()
-			selected = len(data)
-			if not selected:
-				data = [self["config"].getCurrent()[0]]
-				selected = 1
-			for item in data:
-				# item ... (name, name, index, status)
-				self.list.removeSelection(item)
-				bookmarks.remove(item[0])
-			config.movielist.videodirs.value = bookmarks
-			config.movielist.videodirs.save()
+			items = self.selectedItems()
+			names = {x[0] for x in items}
+			self.list.removeItems({x[2] for x in items})
+			self.saveBookmarks([x for x in config.movielist.videodirs.value if x not in names])
+			self.bookmark()
+
+	def saveBookmarks(self, bookmarks):
+		config.movielist.videodirs.value = bookmarks
+		config.movielist.videodirs.save()
 
 	def editCurrent(self):
-		def editBookmark(changedBookmark):
-			if changedBookmark:
-				if not changedBookmark.endswith('/'):
-					changedBookmark += '/'
-				bookmarks = config.movielist.videodirs.value
-				for i, text in enumerate(bookmarks):
-					if data[0] == text:
-						bookmarks[i] = changedBookmark
-						self.list.changeCurrentItem(data,(changedBookmark, changedBookmark, data[2], False))
-						config.movielist.videodirs.value = bookmarks
-						config.movielist.videodirs.save()
-						return
+		items = self.selectedItems()
+		if len(items) == 1:
+			self.session.openWithCallback(boundFunction(self.changeBookmark, items[0]), VirtualKeyBoard, title=_("Edit bookmark"), text=items[0][0])
 
-		if self["config"].getCurrent():
-			if len(self.list.getSelectionsList()) <= 1:
-				data = self["config"].getCurrent()[0]
-				self.session.openWithCallback(editBookmark, VirtualKeyBoard, title=(_("Edit bookmark")), text=data[0])
+	def changeBookmark(self, item, name):
+		if not name:
+			return
+		name = os.path.join(name, "")
+		bookmarks = config.movielist.videodirs.value
+		if name == item[0] or item[0] not in bookmarks:
+			return
+		if name in bookmarks or not os.path.isdir(name):  # enigma2 does not save a directory that does not exist.
+			text = _("The path %s already exists.") if name in bookmarks else _("The directory '%s' does not exist.")
+			self.session.open(MessageBox, text % name, type=MessageBox.TYPE_ERROR, timeout=5)
+			return
+		self.list.changeItem(item[2], name, name)
+		self.saveBookmarks([name if x == item[0] else x for x in bookmarks])
 
 	def exit(self):
 		config.movielist.videodirs.load()
@@ -1846,100 +1331,50 @@ class MovieManagerEditBookmarks(Screen, HelpableScreen):
 
 class MovieManagerFileInfo(Screen):
 	skin = """
-	<screen name="MovieManagerFileInfo" position="fill" title="Info" flags="wfNoBorder" backgroundColor="background">
-		<widget name="name" position="10,15" size="1920,30" font="Regular;26"/>
-		<widget name="path" position="10,45" size="1920,30" font="Regular;26" foregroundColor="green"/>
-		<widget source="service" render="Label" position="10,75" size="290,30" font="Regular;26" foregroundColor="grey">
+	<screen name="MovieManagerFileInfo" position="center,center" size="980,220" resolution="1280,720" title="Info">
+		<widget name="name" position="10,10" size="e-20,64" font="Regular;24" valign="center"/>
+		<widget name="path" position="10,80" size="e-20,50" font="Regular;18" valign="center"/>
+		<eLabel position="10,137" size="e-20,1" backgroundColor="#00999999"/>
+		<widget source="service" render="Label" position="10,145" size="470,30" font="Regular;20" valign="center">
 			<convert type="ServiceTime">StartTime</convert>
 			<convert type="ClockToText">Format:%a %d.%m.%Y, %H:%M</convert>
 		</widget>
-		<widget source="service" render="Label" position="300,75" size="600,30" font="Regular;26" foregroundColor="grey">
+		<widget source="service" render="Label" position="490,145" size="e-500,30" font="Regular;20" halign="right" valign="center" noWrap="1">
 			<convert type="MovieInfo">RecordServiceName</convert>
 		</widget>
-		<widget name="size" position="10,105" size="120,30" font="Regular;26" foregroundColor="blue"/>
-		<widget source="service" render="Label" position="130,105" size="80,30" foregroundColor="grey" font="Regular;26">
+		<widget name="size" position="10,180" size="300,30" font="Regular;20" valign="center"/>
+		<widget source="service" render="Label" position="340,180" size="300,30" font="Regular;20" halign="center" valign="center">
 			<convert type="ServiceTime">Duration</convert>
-			<convert type="ClockToText">AsLengthHours</convert>
+			<convert type="ClockToText">AsLengthSeconds</convert>
 		</widget>
-		<widget source="service" render="Label" position="210,105" size="80,30" foregroundColor="grey" font="Regular;26">
-			<convert type="ServiceTime">Duration</convert>
-			<convert type="ClockToText">AsLength</convert>
-		</widget>
-		<widget name="play" position="350,105" size="100,30" font="Regular;26" foregroundColor="yellow"/>
+		<widget name="play" position="670,180" size="300,30" font="Regular;20" halign="right" valign="center"/>
 	</screen>"""
 
 	def __init__(self, session, item, last_position, filesize):
 		Screen.__init__(self, session)
-		self.session = session
-
-		self.path = ITEM(item).getPath()
-		self["name"] = Label("%s" % NAME(item))
-		self["path"] = Label()
-		self["size"] = Label("%s" % filesize)
-		self["play"] = Label("%s" % last_position)
+		self.setTitle(_("Current item info"))
+		self["name"] = Label(NAME(item))
+		self["path"] = Label(ITEM(item).getPath())
+		self["size"] = Label(filesize)
+		self["play"] = Label(last_position)
 		self["service"] = ServiceEvent()
 		self["service"].newService(ITEM(item))
+		keys = ("ok", "cancel", "green", "red", "info", "keyChannelUp", "keyChannelDown", "keyLeft", "keyRight", "keyUp", "keyDown")
+		self["actions"] = ActionMap(["MovieManagerActions", "OkCancelActions", "InfobarChannelSelection"], dict.fromkeys(keys, self.close), -2)
 
-		self["actions"] = ActionMap(["MovieManagerActions", "OkCancelActions", "InfobarChannelSelection"],
-		{
-			"ok": self.exit,
-			"cancel": self.exit,
-			"green": self.exit,
-			"red": self.exit,
-			"info": self.exit,
-			"keyChannelUp": self.exit,
-			"keyChannelDown": self.exit,
-			"keyLeft": self.exit,
-			"keyRight": self.exit,
-			"keyUp": self.exit,
-			"keyDown": self.exit,
-		}, -2)
-		self.onLayoutFinish.append(self.setSize)
-
-	def setSize(self):
-		x, y = self.getLineSize()
-		wsize = (x + 2 * 10, 5 * y)
-		self.instance.resize(eSize(*wsize))
-		w, h = self.getScreenSize()
-		wx = (w - wsize[0]) // 2
-		wy = (h - wsize[1]) // 2
-		self.instance.move(ePoint(wx, wy))
-
-	def getLineSize(self):
-		self["path"].instance.setNoWrap(1)
-		self["path"].setText("%s" % self.path)
-		return self["path"].instance.calculateSize().width(), self["path"].instance.calculateSize().height()
-
-	def getScreenSize(self):
-		desktop = getDesktop(0)
-		return desktop.size().width(), desktop.size().height()
-
-	def exit(self):
-		self.close()
 
 class MovieManagerNonModalMessageBoxDialog(Screen):
 	skin = """
-		<screen name="NonModalMessageBoxDialog" position="center,center" size="470,120" backgroundColor="#00606060" zPosition="2" flags="wfNoBorder">
-			<widget name="message" position="center,center" size="466,116" font="Regular;20" valign="center" halign="center"/>
-		</screen>
-	"""
+	<screen name="NonModalMessageBoxDialog" position="center,center" size="470,120" resolution="1280,720" backgroundColor="#00606060" zPosition="10" flags="wfNoBorder">
+		<widget name="message" position="center,center" size="466,116" font="Regular;20" valign="center" halign="center"/>
+	</screen>"""
 
-	def __init__(self, session, text="", delay=1):
+	def __init__(self, session, text, seconds=1):
 		Screen.__init__(self, session)
-		self.text = text
-		self.delay = delay
-		self["message"] = Label()
+		self["message"] = Label(text)
 		self.timer = eTimer()
-		self.timer.callback.append(self.timerLoop)
-		self.onLayoutFinish.append(self.timerStart)
+		self.timer.callback.append(self.timeout)
+		self.timer.start(seconds * 1000, True)
 
-	def timerStart(self):
-		self["message"].setText(self.text)
-		self.timer.start(True)
-
-	def timerLoop(self):
-		if self.delay > 0:
-			self.delay -= 1
-			self.timer.start(1000, True)
-		else:
-			self.session.deleteDialog(self)
+	def timeout(self):
+		self.session.deleteDialog(self)

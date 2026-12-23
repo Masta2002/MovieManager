@@ -11,6 +11,6 @@ setup(name='enigma2-plugin-extensions-moviemanager',
        description="Copy, move, rename and delete several recordings and media files at once.",
        package_dir={pkg: 'MovieManager'},
        packages=[pkg],
-       package_data={pkg: ['png/*.png', '*.xml', 'locale/*/LC_MESSAGES/*.mo']},
+       package_data={pkg: ['images/*.png', 'images/*.svg', '*.xml', 'locale/*/LC_MESSAGES/*.mo']},
        cmdclass=setup_translate.cmdclass,  # for translation
       )

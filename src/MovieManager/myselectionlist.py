@@ -1,172 +1,113 @@
-from Components.MenuList import MenuList
-from Components.config import config
-from Components.Language import alphabeticSortKey
-from Tools.Directories import resolveFilename, SCOPE_CURRENT_SKIN, SCOPE_PLUGINS
-from enigma import eListboxPythonMultiContent, eListbox, gFont, getDesktop, RT_HALIGN_LEFT
-from Tools.LoadPixmap import LoadPixmap
-from .plugin import plugin_path
+from os.path import join
+from unicodedata import combining, normalize
+
+from enigma import BT_KEEP_ASPECT_RATIO, BT_SCALE, RT_HALIGN_LEFT, RT_VALIGN_CENTER, eListboxPythonMultiContent, gFont, getDesktop
+
 import skin
+from Components.MenuList import MenuList
+from Tools.Directories import SCOPE_GUISKIN, resolveFilename
+from Tools.LoadPixmap import LoadPixmap
+
+from . import PLUGINPATH
 
 
-resolution = ""
-if getDesktop(0).size().width() <= 1280:
-	resolution = "_sd"
-select_png = None
-select_png = LoadPixmap(cached=True, path=resolveFilename(SCOPE_PLUGINS, plugin_path + "/png/select_on%s.png" % resolution))
-if select_png is None:
-	select_png = LoadPixmap(cached=True, path=resolveFilename(SCOPE_CURRENT_SKIN, "icons/lock_on.png"))
+def alphabeticSortKey(text):
+	# Letters with an accent are sorted next to the letter without it, independent of the language of the receiver.
+	text = text or ""
+	return "".join(x for x in normalize("NFKD", text) if not combining(x)).casefold(), text
 
 
-def removeItemFromList(lst, item):
-	for it in lst:
-		if it[0][0:3] == item[0:3]:
-			lst.remove(it)
-			return
-
-def MySelectionEntryComponent(description, value, index, selected):
-	dx, dy, dw, dh = skin.parameters.get("ImsSelectionListDescr", (35, 2, 650, 30))
-	res = [
-		(description, value, index, selected),
-		(eListboxPythonMultiContent.TYPE_TEXT, dx, dy, dw, dh, 0, RT_HALIGN_LEFT, description)
-	]
-	if selected:
-		ix, iy, iw, ih = skin.parameters.get("ImsSelectionListLock", (0, 0, 24, 24))
-		res.append((eListboxPythonMultiContent.TYPE_PIXMAP_ALPHABLEND, ix, iy, iw, ih, select_png))
-	return res
+def duplicateKey(title, commaIndex):
+	# The title up to the selected comma (0 - 2) or the whole title (3), not case sensitive.
+	title = title.strip()
+	parts = title.split(",")
+	if commaIndex != 3 and commaIndex < len(parts):
+		title = ",".join(parts[:commaIndex + 1]).strip()
+	return title.lower()
 
 
 class MySelectionList(MenuList):
-	def __init__(self, list=None, enableWrapAround=False):
-		MenuList.__init__(self, list or [], enableWrapAround, content=eListboxPythonMultiContent)
-		font = skin.fonts.get("ImsSelectionList", ("Regular", 20, 30))
-		self.l.setFont(0, gFont(font[0], font[1]))
-		self.l.setItemHeight(font[2])
+	"""List of the items (description, value, index, selected), the index of an item never changes."""
 
-	def addSelection(self, description, value, index, selected=True):
-		self.list.append(MySelectionEntryComponent(description, value, index, selected))
-		self.setList(self.list)
+	def __init__(self):
+		MenuList.__init__(self, [], content=eListboxPythonMultiContent)
+		self.details = {}  # index: text in front of the description
+		self.readSkinValues()
 
-	def toggleSelection(self):
-		if len(self.list):
-			idx = self.getSelectedIndex()
-			item = self.list[idx][0]
-			self.list[idx] = MySelectionEntryComponent(item[0], item[1], item[2], not item[3])
-			self.setList(self.list)
+	def applySkin(self, desktop, screen):
+		# Also called when the skin is changed without a restart: every row has positions and the icon of the skin.
+		result = MenuList.applySkin(self, desktop, screen)
+		self.readSkinValues()
+		self.setList([self.entry(*x[0]) for x in self.list])
+		return result
 
-	def getSelectionsList(self):
-		return [(item[0][0], item[0][1], item[0][2]) for item in self.list if item[0][3]]
+	def readSkinValues(self):
+		desktop = getDesktop(0).size()
+		factor = desktop.height() / 720
+		font, size, height = (skin.fonts.get("ImsSelectionList") or skin.fonts.get("SelectionList") or ("Regular", int(20 * factor), int(30 * factor)))[:3]
+		self.l.setFont(0, gFont(font, size))
+		self.l.setItemHeight(height)
+		self.textArea = skin.parameters.get("ImsSelectionListDescr", (height * 7 // 6, 0, desktop.width(), height))
+		self.iconArea = skin.parameters.get("ImsSelectionListLock", (height // 8, height // 8, height * 3 // 4, height * 3 // 4))
+		self.icon = LoadPixmap(join(PLUGINPATH, "images/select_on.svg"), width=self.iconArea[2], height=self.iconArea[3]) or LoadPixmap(resolveFilename(SCOPE_GUISKIN, "icons/lock_on.png"))
 
-	def toggleAllSelection(self):
-		for idx, item in enumerate(self.list):
-			item = self.list[idx][0]
-			self.list[idx] = MySelectionEntryComponent(item[0], item[1], item[2], not item[3])
-		self.setList(self.list)
+	def entry(self, description, value, index, selected):
+		row = [
+			(description, value, index, selected),
+			(eListboxPythonMultiContent.TYPE_TEXT, *self.textArea, 0, RT_HALIGN_LEFT | RT_VALIGN_CENTER, self.details.get(index, "") + description)
+		]
+		if selected:
+			row.append((eListboxPythonMultiContent.TYPE_PIXMAP_ALPHABLEND, *self.iconArea, self.icon, None, None, BT_SCALE | BT_KEEP_ASPECT_RATIO))
+		return row
 
-	def removeSelection(self, item):
-		for it in self.list:
-			if it[0][0:3] == item[0:3]:
-				self.list.pop(self.list.index(it))
-				self.setList(self.list)
-				return
-
-	def changeCurrentItem(self, item, new):
-		if len(self.list):
-			idx = self.getSelectedIndex()
-			item = self.list[idx][0]
-			self.list[idx] = MySelectionEntryComponent(new[0], new[1], new[2], new[3])
-			self.setList(self.list)
-
-	def toggleItemSelection(self, item):
-		for idx, i in enumerate(self.list):
-			if i[0][0:3] == item[0:3]:
-				item = self.list[idx][0]
-				self.list[idx] = MySelectionEntryComponent(item[0], item[1], item[2], not item[3])
-				self.setList(self.list)
-				return
-
-	def sort(self, sortType=False, flag=False):
-		# sorting by sortType: # 0 - name, 1 - item, 2 - index, 3 - selected
-		if not sortType:
-			self.list.sort(key=lambda x: alphabeticSortKey(x[0][0]), reverse=flag)
-		self.setList(self.list)
-
-	def sortItemParts(self, sortType=False, flag=False):
-		if sortType in (1,3):
-			# sorting by sortType: # 0 - item, 1 - size, 2 - info, 3 - time
-			self.list.sort(key=lambda x: x[0][1][sortType], reverse=flag)
-		elif sortType == 10:
-			from os import path
-			# sorting by path, then alphabetical:
-			self.list.sort(key=lambda x: (path.split(x[0][1][0].getPath())[0], x[0][0]), reverse=flag)
-		self.setList(self.list)
+	def setItems(self, items):
+		self.details = {}
+		self.setList([self.entry(*x) for x in items])
 
 	def len(self):
 		return len(self.list)
 
-	def markDuplicates(self, comma_index=0):
-		seen = {}
-		duplicates_keys = set()
+	def getSelectionsList(self):
+		return [x[0][:3] for x in self.list if x[0][3]]
 
-		# find repeated keys
-		for entry in self.list:
-			description = entry[0][0].strip()
-			parts = description.split(',')
-			if comma_index != 3 and comma_index < len(parts):
-				key = ','.join(parts[:comma_index + 1]).strip().lower()
-			else:
-				key = description.lower()
-			if key in seen:
-				duplicates_keys.add(key)
-			else:
-				seen[key] = entry
+	def toggleSelection(self):
+		if self.list:
+			position = self.getSelectedIndex()
+			description, value, index, selected = self.list[position][0]
+			self.list[position] = self.entry(description, value, index, not selected)
+			self.setList(self.list)
 
-		# remark items with selected=True, it it is duplicete
-		for idx, entry in enumerate(self.list):
-			description, value, index, _ = entry[0]
-			parts = description.split(',')
-			if comma_index != 3 and comma_index < len(parts):
-				key = ','.join(parts[:comma_index + 1]).strip().lower()
-			else:
-				key = description.lower()
-			selected = key in duplicates_keys
-			self.list[idx] = MySelectionEntryComponent(description, value, index, selected)
+	def toggleAllSelection(self):
+		self.setList([self.entry(*x[0][:3], not x[0][3]) for x in self.list])
 
-		self.setList(self.list)
+	def setSelected(self, indexes, selected):
+		self.setList([self.entry(*x[0][:3], selected) if x[0][2] in indexes else x for x in self.list])
 
-	def keepOnlyDuplicates(self, comma_index=0):
-		seen = {}
-		duplicates_keys = set()
+	def removeItems(self, indexes):
+		self.setList([x for x in self.list if x[0][2] not in indexes])
 
-		# 1. find duplicates keys
-		for entry in self.list:
-			description = entry[0][0].strip()
-			parts = description.split(',')
-			if comma_index != 3 and comma_index < len(parts):
-				key = ','.join(parts[:comma_index + 1]).strip().lower()
-			else:
-				key = description.lower()
-			if key in seen:
-				duplicates_keys.add(key)
-			else:
-				seen[key] = entry
+	def changeItem(self, index, description, value):
+		self.setList([self.entry(description, value, index, x[0][3]) if x[0][2] == index else x for x in self.list])
 
-		# 2. select diplicates only
-		new_list = []
-		for entry in self.list:
-			description, value, index, _ = entry[0]
-			parts = description.split(',')
-			if comma_index != 3 and comma_index < len(parts):
-				key = ','.join(parts[:comma_index + 1]).strip().lower()
-			else:
-				key = description.lower()
-			if key in duplicates_keys:
-				new_list.append(MySelectionEntryComponent(description, value, index, False)) # if you want marked duplicates, then replace 'False' with 'True'
+	def sortItems(self, key, reverse=False):
+		self.setList(sorted(self.list, key=lambda x: key(x[0]), reverse=reverse))
 
-		self.list = new_list
-		self.setList(self.list)
+	def duplicateKeys(self, comma_index):
+		keys = [duplicateKey(x[0][0], comma_index) for x in self.list]
+		seen = set()
+		duplicates = set()
+		for key in keys:
+			(duplicates if key in seen else seen).add(key)
+		return keys, duplicates
 
-	def resetList(self, items):
-		self.list = []
-		for description, value, index, selected in items:
-			self.list.append(MySelectionEntryComponent(description, value, index, selected))
-		self.setList(self.list)
+	def markDuplicates(self, comma_index):
+		keys, duplicates = self.duplicateKeys(comma_index)
+		self.setList([self.entry(*x[0][:3], key in duplicates) for key, x in zip(keys, self.list)])
+
+	def keepOnlyDuplicates(self, comma_index, details):
+		# The same titles are one below the other, the largest file first. details: function(value) for the text in front of the title
+		keys, duplicates = self.duplicateKeys(comma_index)
+		items = [(key, x[0]) for key, x in zip(keys, self.list) if key in duplicates]
+		items.sort(key=lambda x: (alphabeticSortKey(x[0]), -x[1][1][1]))
+		self.details = {x[2]: f"{details(x[1])}  " for key, x in items}
+		self.setList([self.entry(*x[:3], False) for key, x in items])

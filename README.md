@@ -14,18 +14,22 @@
 
 Copy, move, rename and delete several recordings and media files at once.
 
-The plugin is opened from the menu of the movie list.
+The plugin is opened from the menu of the movie list or from the plugin browser, there with the last directory of the movie list.
 
 **Key features**
 - **Files:** copy, move, rename and delete several files at once, also from all bookmarks and subdirectories
+- **Files of a movie:** subtitles, pictures and texts with the name of the movie go with it, this can be switched off
+- **Running recordings:** are not moved, renamed or deleted
+- **Free space:** shown for local drives when a target directory is selected
 - **Trash can:** deleted files are moved to the trash can, this can be switched off
 - **Selection:** by hand, or as a group by the start, the end or a part of the title
-- **Search:** find files by title and show possible duplicates
+- **Search:** find files by title and show possible duplicates with date, duration and size
 - **Rename:** replace a text in the names of all selected files
 - **Sort:** by name, date, size or selection
 - **Playback:** preview, play the selected files one after another, reset the playback position
 - **List:** save the list as csv file, with duration, size, date and service on request
 - **Bookmarks:** edit and remove the bookmarks of the movie list
+- **About:** version, license and authors, opened with Info in the action menu
 
 Package: `enigma2-plugin-extensions-moviemanager`
 
