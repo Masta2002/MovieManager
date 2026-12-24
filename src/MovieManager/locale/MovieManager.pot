@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: MovieManager\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-05-19 16:41+0200\n"
+"POT-Creation-Date: 2026-12-24 01:00+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -18,688 +18,936 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=INTEGER; plural=EXPRESSION;\n"
 
-#: ../ui.py:233 ../ui.py:235 ../ui.py:241 ../ui.py:242 ../ui.py:243
-#: ../ui.py:244 ../ui.py:245 ../ui.py:246
+#, python-format
+msgid ""
+"\n"
+"\n"
+"Note: it is not available with '%s'"
+msgstr ""
+
+#, python-format
+msgid ""
+"\n"
+"Found %d possible duplicate."
+msgid_plural ""
+"\n"
+"Found %d possible duplicates."
+msgstr[0] ""
+msgstr[1] ""
+
 #, python-format
 msgid " (%ss)"
 msgstr ""
 
-#: ../ui.py:1163
+msgid " - items placed in trash can will not be deleted"
+msgstr ""
+
+#, python-format
+msgid " - with %s file that belongs to it (subtitle, picture, text)"
+msgid_plural " - with %s files that belong to them (subtitles, pictures, texts)"
+msgstr[0] ""
+msgstr[1] ""
+
 #, python-format
 msgid "%.0f GB"
 msgstr ""
 
-#: ../ui.py:1167
 #, python-format
 msgid "%.0f MB"
 msgstr ""
 
-#: ../ui.py:1169
 #, python-format
 msgid "%.0f kB"
 msgstr ""
 
-#: ../ui.py:1165
 #, python-format
 msgid "%.2f GB"
 msgstr ""
 
-#: ../ui.py:1170
 #, python-format
 msgid "%d B"
 msgstr ""
 
-#: ../ui.py:1220
+#, python-format
+msgid "%s free"
+msgstr ""
+
+#, python-format
+msgid "'%s' is being recorded and was skipped."
+msgstr ""
+
+#, python-format
+msgid "( %s item already exists in the trash can, so it cannot be deleted. )"
+msgid_plural "( %s items already exist in the trash can, so they cannot be deleted. )"
+msgstr[0] ""
+msgstr[1] ""
+
+#, python-format
+msgid "( %s item in trash can was not deleted )"
+msgid_plural "( %s items in trash can were not deleted )"
+msgstr[0] ""
+msgstr[1] ""
+
+#, python-format
+msgid "( %s running recording was not deleted )"
+msgid_plural "( %s running recordings were not deleted )"
+msgstr[0] ""
+msgstr[1] ""
+
 msgid "(Note: change will cancel all selections.)"
 msgstr ""
 
-#: ../ui.py:90
 msgid "A-z sort"
 msgstr ""
 
-#: ../ui.py:252
+msgid "About MovieManager"
+msgstr ""
+
 msgid "Action"
 msgstr ""
 
-#: ../ui.py:1250
-#, python-format
-msgid "Add date into extended list in format '%s'."
+msgid "Add date or time to the extended list."
 msgstr ""
 
-#: ../ui.py:1248
-msgid "Add duration in hours into extended list. It extends list creation."
-msgstr ""
-
-#: ../ui.py:204 ../ui.py:1318
 msgid "Add or remove item of selection"
 msgstr ""
 
-#: ../ui.py:1252
-msgid "Add service name into extended list."
+msgid "Add the duration in hours or minutes to the extended list. Creating the list takes longer."
 msgstr ""
 
-#: ../ui.py:1251
-#, python-format
-msgid "Add time into extended list in format '%s'."
+msgid "Add the file size in the selected unit to the extended list."
 msgstr ""
 
-#: ../ui.py:385
+msgid "Add the service name to the extended list."
+msgstr ""
+
 #, python-format
 msgid "Add to selection (%s)"
 msgstr ""
 
-#: ../ui.py:75 ../ui.py:76
 msgid "All"
 msgstr ""
 
-#: ../ui.py:1378
 #, python-format
-msgid "Are You sure to delete %s selected bookmark?"
-msgid_plural "Are You sure to delete %s selected bookmarks?"
+msgid "Are you sure you want to delete %s selected bookmark?"
+msgid_plural "Are you sure you want to delete %s selected bookmarks?"
 msgstr[0] ""
 msgstr[1] ""
 
-#: ../ui.py:977
 #, python-format
-msgid "Are You sure to delete %s selected file?"
-msgid_plural "Are You sure to delete %s selected files?"
+msgid "Are you sure you want to delete %s selected file?"
+msgid_plural "Are you sure you want to delete %s selected files?"
 msgstr[0] ""
 msgstr[1] ""
 
-#: ../pklmanager.py:98
 #, python-format
-msgid "Are You sure to delete %s setting?"
-msgid_plural "Are You sure to delete %s settings?"
+msgid "Are you sure you want to delete %s setting?"
+msgid_plural "Are you sure you want to delete %s settings?"
 msgstr[0] ""
 msgstr[1] ""
 
-#: ../ui.py:1238
 msgid "Audio files"
 msgstr ""
 
-#: ../pklmanager.py:58 ../ui.py:251 ../ui.py:1201 ../ui.py:1328
+msgid "Author"
+msgstr ""
+
+msgid "CSFD plugin version"
+msgstr ""
+
 msgid "Cancel"
 msgstr ""
 
-#: ../ui.py:446
-msgid "Clear bookmarks..."
-msgstr ""
-
-#: ../ui.py:1317 ../ui.py:1322
 msgid "Close"
 msgstr ""
 
-#: ../ui.py:1120
 msgid "Close playback?"
 msgstr ""
 
-#: ../ui.py:1226
+msgid "Close the window with duplicates"
+msgstr ""
+
 msgid "Compare case sensitive"
 msgstr ""
 
-#: ../ui.py:435
+msgid "Continue the search at the other end of the list."
+msgstr ""
+
+msgid "Contributors"
+msgstr ""
+
 msgid "Copy current file or selected file(s) to directory."
 msgstr ""
 
-#: ../ui.py:435
 msgid "Copy to..."
 msgstr ""
 
-#: ../ui.py:440
+msgid "Copy, move, rename and delete several files at once"
+msgstr ""
+
+msgid "Copy, move, rename and delete several recordings and media files at once."
+msgstr ""
+
+msgid "Create a movie list from all active bookmarks and selected directories. Please be patient, it takes some time. In 'Options...' it can be limited to some file types and subdirectories can be included."
+msgstr ""
+
+msgid "Create bookmark for selected directory:"
+msgstr ""
+
 msgid "Create directory"
 msgstr ""
 
-#: ../ui.py:462
-msgid "Create movielist from all active bookmarks. Please, be patient, it take some time. There in 'Options...' it can be limited to some filetypes and can be enabled browsing subdirectories."
-msgstr ""
-
-#: ../ui.py:440
 msgid "Create new directory in current directory."
 msgstr ""
 
-#: ../ui.py:240
+msgid "Create target directories as bookmarks for copy and move:"
+msgstr ""
+
 msgid "Current item info"
 msgstr ""
 
-#: ../ui.py:1239
+msgid "Czech"
+msgstr ""
+
 msgid "DVD images"
 msgstr ""
 
-#: ../ui.py:1250
 msgid "Date"
 msgstr ""
 
-#: ../ui.py:443 ../ui.py:1329
+msgid "Date - latest top"
+msgstr ""
+
+msgid "Date - oldest top"
+msgstr ""
+
+msgid "Decimal separator"
+msgstr ""
+
 msgid "Delete"
 msgstr ""
 
-#: ../ui.py:443
 msgid "Delete current file or selected file(s)."
 msgstr ""
 
-#: ../ui.py:1014
 msgid "Delete failed!"
 msgstr ""
 
-#: ../ui.py:1323
 msgid "Delete selected"
 msgstr ""
 
-#: ../pklmanager.py:54
+msgid "Deleted files will be moved to trash can."
+msgstr ""
+
+#, python-format
+msgid "Destination '%s' has only %s free space!"
+msgstr ""
+
+msgid "Directories list"
+msgstr ""
+
 msgid "Directories with local setting"
 msgstr ""
 
-#: ../ui.py:446
-msgid "Display all existing bookmarks in box. Unwanted or unnecessary bookmarks can be removed."
+msgid "Display all existing bookmarks in box. Unwanted or unnecessary bookmarks can be removed or edited."
 msgstr ""
 
-#: ../ui.py:1248
+msgid "Duplicate detection and display mode:"
+msgstr ""
+
+#, python-format
+msgid "Duplicates (titles compared %s)"
+msgstr ""
+
+msgid "Duplicates are detected based on the part of the title up to the selected comma ',' (because some programs are re-broadcast with an additional phrase in the title), or on the whole title. Therefore, some duplicates may not be actual duplicates."
+msgstr ""
+
 msgid "Duration"
 msgstr ""
 
-#: ../ui.py:1228
-msgid "Enable 'Clear bookmark...'"
+msgid "Duration:"
 msgstr ""
 
-#: ../ui.py:1230
+msgid "Dutch"
+msgstr ""
+
+msgid "Edit"
+msgstr ""
+
+msgid "Edit bookmark"
+msgstr ""
+
+msgid "Edit bookmarks..."
+msgstr ""
+
+msgid "Edit current bookmark"
+msgstr ""
+
+msgid "Enable 'Edit bookmark...'"
+msgstr ""
+
 msgid "Enable 'Manage files in active bookmarks...'"
 msgstr ""
 
-#: ../ui.py:1229
 msgid "Enable 'Remove local directory setting...'"
 msgstr ""
 
-#: ../ui.py:1230
-msgid "Enable in menu item for manage movies in all active bookmarks as one list."
+msgid "Enable 'Show duplicates'"
 msgstr ""
 
-#: ../ui.py:1228
-msgid "Enable in menu utility for delete bookmarks in menu."
-msgstr ""
-
-#: ../ui.py:1229
-msgid "Enable item for delete local directory setting in menu. It depends on displayed directories in movielist."
-msgstr ""
-
-#: ../ui.py:1243
 msgid "Enable refresh bookmarks before each 'Manage files in active bookmarks'. It will add extra time."
 msgstr ""
 
-#: ../ui.py:709 ../ui.py:714
+msgid "Enable the menu item to delete local directory settings. It depends on the directories shown in the list."
+msgstr ""
+
+msgid "Enable the menu item to edit bookmarks."
+msgstr ""
+
+msgid "Enable the menu item to look for duplicate movie names in an existing csv file."
+msgstr ""
+
+msgid "Enable the menu item to manage the movies in all active bookmarks as one list."
+msgstr ""
+
+#, python-format
+msgid "Enter string for replacement '%s' in selected filenames:"
+msgstr ""
+
+msgid "Enter string for replacement in selected filenames:"
+msgstr ""
+
 msgid "Error"
 msgstr ""
 
-#: ../ui.py:203 ../ui.py:227
 msgid "Exit plugin"
 msgstr ""
 
-#: ../ui.py:247
+msgid "File was not found..."
+msgstr ""
+
+msgid "Find file"
+msgstr ""
+
+msgid "Find file/next file"
+msgstr ""
+
+msgid "Find file/previous file"
+msgstr ""
+
+msgid "French"
+msgstr ""
+
+msgid "Full title, filtered"
+msgstr ""
+
+msgid "Full title, marked in list"
+msgstr ""
+
+msgid "German"
+msgstr ""
+
 msgid "Go to first item"
 msgstr ""
 
-#: ../ui.py:248
 msgid "Go to last item"
 msgstr ""
 
-#: ../ui.py:237
 msgid "Group selection - add"
 msgstr ""
 
-#: ../ui.py:238
 msgid "Group selection - remove"
 msgstr ""
 
-#: ../ui.py:1238
-msgid "If enabled, then will be added audio files into list."
+msgid "If enabled, DVD image files are added to the list."
 msgstr ""
 
-#: ../ui.py:1239
-msgid "If enabled, then will be added dvd image files into list."
+msgid "If enabled, audio files are added to the list."
 msgstr ""
 
-#: ../ui.py:1237
-msgid "If enabled, then will be added other movie files into list."
+msgid "If enabled, other movie files are added to the list."
 msgstr ""
 
-#: ../ui.py:1240
-msgid "If enabled, then will be added pictures into list."
+msgid "If enabled, pictures are added to the list."
 msgstr ""
 
-#: ../ui.py:1236
-msgid "If enabled, then will be added recordings into list."
+msgid "If enabled, recordings are added to the list."
 msgstr ""
 
-#: ../ui.py:1241
-msgid "If enabled, then will be on start maintained selector position in items list."
+msgid "If enabled, subdirectories are used, too (it will take longer)."
 msgstr ""
 
-#: ../ui.py:1232
-msgid "If enabled, then will be used subdirectories too (it will take longer)."
+msgid "If enabled, the selector stays on the same file when the plugin is started."
 msgstr ""
 
-#: ../ui.py:1235
-msgid "Include trashcans"
+msgid "Include files of the movie"
 msgstr ""
 
-#: ../ui.py:1231
+msgid "Include trash cans"
+msgstr ""
+
+msgid "Including selected directories"
+msgstr ""
+
 msgid "Including subdirectories"
 msgstr ""
 
-#: ../pklmanager.py:87 ../ui.py:254 ../ui.py:1331
+msgid "Individual lists and content of individual lists are sorted alphabetically."
+msgstr ""
+
 msgid "Inversion"
 msgstr ""
 
-#: ../ui.py:230 ../ui.py:1325
 msgid "Invert selection"
 msgstr ""
 
-#: ../ui.py:1235
-msgid "Items from trashcans will be added into list too."
+msgid "Items from subdirectories of the selected directories are added to the list, too."
 msgstr ""
 
-#: ../ui.py:1305
+msgid "Items from the selected directories are added to the list created with 'Manage files in active bookmarks...', too."
+msgstr ""
+
+msgid "Items from trash cans are added to the list, too."
+msgstr ""
+
+msgid "Keep selector position"
+msgstr ""
+
+msgid "Less of title"
+msgstr ""
+
+msgid "License"
+msgstr ""
+
 msgid "List of bookmarks"
 msgstr ""
 
-#: ../ui.py:183 ../ui.py:838
 msgid "List of files"
 msgstr ""
 
-#: ../ui.py:789
-msgid "List of files is empty. Try change filter in setting."
+msgid "List of files is empty. Try to change the filter in the options."
 msgstr ""
 
-#: ../ui.py:627
 #, python-format
 msgid "List was saved to '%s'"
 msgstr ""
 
-#: ../ui.py:462
+msgid "Lists and content A-z"
+msgstr ""
+
+msgid "Location:"
+msgstr ""
+
+msgid "Longer part of title (later comma or full) for comparison"
+msgstr ""
+
+msgid "Look for duplicate movie names in an existing csv file."
+msgstr ""
+
+msgid "Look for duplicate movie names in the current list."
+msgstr ""
+
 msgid "Manage files in active bookmarks..."
 msgstr ""
 
-#: ../ui.py:436
+msgid "More of title"
+msgstr ""
+
 msgid "Move current file or selected file(s) to directory."
 msgstr ""
 
-#: ../ui.py:436
+msgid "Move down a screen"
+msgstr ""
+
+msgid "Move selector to next item"
+msgstr ""
+
 msgid "Move to..."
 msgstr ""
 
-#: ../plugin.py:15
+msgid "Move up a screen"
+msgstr ""
+
 msgid "Movie manager"
 msgstr ""
 
-#: ../ui.py:1198
 msgid "MovieManager"
 msgstr ""
 
-#: ../ui.py:535
 #, python-format
 msgid "New directory name in '%s'"
 msgstr ""
 
-#: ../ui.py:75 ../ui.py:76
 msgid "No"
 msgstr ""
 
-#: ../ui.py:1202
-msgid "OK"
+msgid "No next file was found..."
 msgstr ""
 
-#: ../ui.py:1091
-#, python-format
-msgid "On destination '%s' is %s free space only!"
+msgid "Options"
 msgstr ""
 
-#: ../ui.py:471 ../ui.py:1198
 msgid "Options..."
 msgstr ""
 
-#: ../ui.py:89
+msgid "Original"
+msgstr ""
+
 msgid "Original list"
 msgstr ""
 
-#: ../ui.py:93
-msgid "Original list - reverted"
+msgid "Original list - reversed"
 msgstr ""
 
-#: ../ui.py:1129
 msgid "Other"
 msgstr ""
 
-#: ../ui.py:1237
 msgid "Other movie files"
 msgstr ""
 
-#: ../ui.py:1240
+msgid "Path for 'csv' file"
+msgstr ""
+
 msgid "Pictures"
 msgstr ""
 
-#: ../ui.py:455
 msgid "Play"
 msgstr ""
 
-#: ../ui.py:452
 msgid "Play selected..."
 msgstr ""
 
-#: ../ui.py:452
 msgid "Playback all selected files."
 msgstr ""
 
-#: ../ui.py:455
 msgid "Playback current file."
 msgstr ""
 
-#: ../ui.py:969
-#, python-format
-msgid ""
-"Plugin does not use the trash or check a running recording!\n"
-"Do You want continue and delete %s selected file?"
-msgid_plural ""
-"Plugin does not use the trash or check a running recording!\n"
-"Do You want continue and delete %s selected files?"
-msgstr[0] ""
-msgstr[1] ""
-
-#: ../ui.py:1223
 msgid "Pre-fill first 'n' filename chars to virtual keyboard"
 msgstr ""
 
-#: ../ui.py:1225
 msgid "Pre-fill last 'n' filename chars to virtual keyboard"
 msgstr ""
 
-#: ../ui.py:231
+msgid "Press 'OK' and select directories as bookmarks."
+msgstr ""
+
+msgid "Press 'OK' and set target directories as bookmarks for easier selection of target when copying and moving files."
+msgstr ""
+
 msgid "Preview"
 msgstr ""
 
-#: ../ui.py:1236
+msgid "Recorded:"
+msgstr ""
+
 msgid "Recordings"
 msgstr ""
 
-#: ../ui.py:1243
-msgid "Refresh bookmaks"
+msgid "Refresh bookmarks"
 msgstr ""
 
-#: ../pklmanager.py:88
 msgid "Remove"
 msgstr ""
 
-#: ../pklmanager.py:77
 msgid "Remove current item or select items with 'OK' or 'Inversion' and then use remove."
 msgstr ""
 
-#: ../ui.py:387
 #, python-format
 msgid "Remove from selection (%s)"
 msgstr ""
 
-#: ../ui.py:469
 msgid "Remove local directory setting..."
 msgstr ""
 
-#: ../ui.py:469
 msgid "Remove local setting '.e2settings.pkl' in selected directories."
 msgstr ""
 
-#: ../ui.py:438 ../ui.py:651
 msgid "Rename"
 msgstr ""
 
-#: ../ui.py:438
 msgid "Rename current file."
 msgstr ""
 
-#: ../ui.py:448
+msgid "Rename with string replacement"
+msgstr ""
+
+msgid "Replace string in selected files. Useful e.g. for changing numbering format of episodes."
+msgstr ""
+
 msgid "Reset playback position"
 msgstr ""
 
-#: ../ui.py:448
 msgid "Reset playback position for all marked files in movielist."
 msgstr ""
 
-#: ../ui.py:1026 ../ui.py:1058
+msgid "Russian"
+msgstr ""
+
 msgid "Same source and target directory!"
 msgstr ""
 
-#: ../ui.py:466
-msgid "Save current movielist to '/tmp' directory as '.csv' file."
+msgid "Save an extended '.csv' file list with more data. It takes more time."
 msgstr ""
 
-#: ../ui.py:1245
-msgid "Save extended '.csv' filelist with more data. It spend more time."
+#, python-format
+msgid "Save current movielist to '%s' directory as '.csv' file."
 msgstr ""
 
-#: ../ui.py:1244
 msgid "Save extended list"
 msgstr ""
 
-#: ../ui.py:466
 msgid "Save list"
 msgstr ""
 
-#: ../ui.py:239
 #, python-format
 msgid "Save list to '%s'"
 msgstr ""
 
-#: ../ui.py:1219
+msgid "Search file by"
+msgstr ""
+
+msgid "Search files by the text at the beginning of the title or anywhere in the title."
+msgstr ""
+
+msgid "Search for a file in the list. When it is found, the selector is moved to it. In the list, key '0' searches the next file forward and key '8' the next file backward."
+msgstr ""
+
 msgid "Search in group selection by"
 msgstr ""
 
-#: ../ui.py:236
 msgid "Seek backward (enter time)"
 msgstr ""
 
-#: ../ui.py:234
 msgid "Seek forward (enter time)"
 msgstr ""
 
-#: ../ui.py:226 ../ui.py:228
 msgid "Select action"
 msgstr ""
 
-#: ../ui.py:1019
-msgid "Select destination for copy selected files..."
+msgid "Select destination to copy selected files..."
 msgstr ""
 
-#: ../ui.py:1050
-msgid "Select destination for move selected files..."
+msgid "Select destination to move selected files..."
 msgstr ""
 
-#: ../ui.py:474
+msgid "Select directory to save 'csv' file."
+msgstr ""
+
+msgid "Select directory to save 'csv' file:"
+msgstr ""
+
 msgid "Select operation:"
 msgstr ""
 
-#: ../ui.py:1334
-msgid "Select with 'OK' and then remove with 'Delete'."
+msgid "Selected items are sorted at the beginning of the list."
 msgstr ""
 
-#: ../ui.py:92
 msgid "Selected top"
 msgstr ""
 
-#: ../ui.py:820
+msgid "Selected top."
+msgstr ""
+
 #, python-format
 msgid "Selected: %s"
 msgstr ""
 
-#: ../ui.py:1252
+msgid "Separator for the decimal numbers of the file sizes in the 'csv' file."
+msgstr ""
+
 msgid "Service name"
 msgstr ""
 
-#: ../ui.py:1227
-msgid "Set 'yes' if You want add target directories into bookmarks."
+msgid "Service:"
 msgstr ""
 
-#: ../ui.py:457
+msgid "Set 'yes' if you want to add target directories to the bookmarks."
+msgstr ""
+
+#, python-format
+msgid "Set path '%s' is invalid!"
+msgstr ""
+
 msgid "Set sort type for current movielist."
 msgstr ""
 
-#: ../ui.py:1226
-msgid "Sets whether to distinguish between uper case and lower case for searching."
+msgid "Sets whether to distinguish between upper case and lower case for searching."
 msgstr ""
 
-#: ../ui.py:819
+msgid "Shorter part of title (earlier comma) for comparison"
+msgstr ""
+
+msgid "Show duplicates in CSV file"
+msgstr ""
+
+msgid "Show duplicates in list"
+msgstr ""
+
+msgid "Shows and hides info for the selected item"
+msgstr ""
+
+msgid "Size - largest top"
+msgstr ""
+
+msgid "Size - smallest top"
+msgstr ""
+
+msgid "Size and units"
+msgstr ""
+
+msgid "Size:"
+msgstr ""
+
 #, python-format
 msgid "Size: %s"
 msgstr ""
 
-#: ../ui.py:214
 msgid "Skip backward"
 msgstr ""
 
-#: ../ui.py:213
 msgid "Skip forward"
 msgstr ""
 
-#: ../ui.py:905 ../ui.py:1330
-msgid "Sort"
-msgstr ""
-
-#: ../ui.py:905
-msgid "Sort by"
-msgstr ""
-
-#: ../ui.py:457
 msgid "Sort by..."
 msgstr ""
 
-#: ../ui.py:229 ../ui.py:1324
 msgid "Sort list"
 msgstr ""
 
-#: ../ui.py:633
 msgid "Sort list:"
 msgstr ""
 
-#: ../ui.py:1242
-msgid "Sorting as menu under yellow"
+msgid "Sorted from A to Z."
 msgstr ""
 
-#: ../ui.py:232
+msgid "Sorted from Z to A."
+msgstr ""
+
+msgid "Source code"
+msgstr ""
+
 msgid "Stop"
 msgstr ""
 
-#: ../ui.py:994
-#, python-format
-msgid "Sucessfuly deleted %s of %s files..."
+msgid "Subtitles, pictures and texts with the name of the movie are copied, moved, renamed and deleted together with it."
 msgstr ""
 
-#: ../ui.py:1178
+#, python-format
+msgid "Successfully deleted %(count)s file of %(total)s"
+msgid_plural "Successfully deleted %(count)s files of %(total)s"
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "Target directories"
+msgstr ""
+
+#, python-format
 msgid ""
-"The CSFD plugin is not installed!\n"
+"The %s plugin is not installed!\n"
 "Please install it."
 msgstr ""
 
-#: ../ui.py:707
+msgid "The 'OK' button moves the selector to the next item in the list."
+msgstr ""
+
+msgid "The CSV file does not exist or the path is not set correctly!"
+msgstr ""
+
+#, python-format
+msgid "The directory '%s' does not exist."
+msgstr ""
+
 #, python-format
 msgid "The path %s already exists."
 msgstr ""
 
-#: ../ui.py:1251
-msgid "Time"
+#, python-format
+msgid ""
+"The trash can is not used, the file cannot be restored!\n"
+"Do you want to continue and delete %s selected file?"
+msgid_plural ""
+"The trash can is not used, the files cannot be restored!\n"
+"Do you want to continue and delete %s selected files?"
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "This is free software; you can redistribute it and/or modify it under the terms of the GNU General Public License. It is distributed without any warranty."
 msgstr ""
 
-#: ../ui.py:1241
-msgid "To maintain selector position"
+msgid "Titles are compared using the text up to the first comma. Duplicates found are marked in the list."
 msgstr ""
 
-#: ../ui.py:460
-msgid "Update bookmarks depending on the current mountpoints. If mountpoints sleeping, then it take some time before they wakes up."
+msgid "Titles are compared using the text up to the first comma. Only duplicates are displayed."
 msgstr ""
 
-#: ../ui.py:460
+msgid "Titles are compared using the text up to the second comma. Duplicates found are marked in the list."
+msgstr ""
+
+msgid "Titles are compared using the text up to the second comma. Only duplicates are displayed."
+msgstr ""
+
+msgid "Titles are compared using the text up to the third comma. Duplicates found are marked in the list."
+msgstr ""
+
+msgid "Titles are compared using the text up to the third comma. Only duplicates are displayed."
+msgstr ""
+
+msgid "Translations"
+msgstr ""
+
+msgid "Type part of the text in title and press Enter:"
+msgstr ""
+
+msgid "Type several first characters in title and press Enter:"
+msgstr ""
+
+msgid "Up to 1st comma, filtered"
+msgstr ""
+
+msgid "Up to 1st comma, marked in list"
+msgstr ""
+
+msgid "Up to 2nd comma, filtered"
+msgstr ""
+
+msgid "Up to 2nd comma, marked in list"
+msgstr ""
+
+msgid "Up to 3rd comma, filtered"
+msgstr ""
+
+msgid "Up to 3rd comma, marked in list"
+msgstr ""
+
+msgid "Update bookmarks depending on the current mount points. If the drives are sleeping, it takes some time before they wake up."
+msgstr ""
+
 msgid "Update valid bookmarks"
 msgstr ""
 
-#: ../ui.py:259
-msgid "Use 'Menu' or 'Action' for select operation. Multiple files mark with 'OK' or use 'CH+/CH-'."
+msgid "Use 'Menu' or 'Action' to select an operation. Mark multiple files with 'OK' or 'CH+/CH-'."
 msgstr ""
 
-#: ../ui.py:1242
-msgid "Use 'Sort by' as menu under yellow button instead simple 'Sort'."
+msgid "Use 'OK' to select multiple items. List can be sorted with 'Info/Epg'."
 msgstr ""
 
-#: ../ui.py:464
+msgid "Use CSFD or CSFD Lite plugin version."
+msgstr ""
+
 msgid "Use sync"
 msgstr ""
 
-#: ../ui.py:1227
 msgid "Use target directory as bookmark"
 msgstr ""
 
-#: ../ui.py:1223
+msgid "Use trash can"
+msgstr ""
+
+msgid "Used 'Default' sorting in original lists. Lists are sorted one after another."
+msgstr ""
+
+msgid "Version"
+msgstr ""
+
+msgid "Version, license and authors."
+msgstr ""
+
+msgid "Whole titles are compared. Duplicates found are marked in the list."
+msgstr ""
+
+msgid "Whole titles are compared. Only duplicates are displayed."
+msgstr ""
+
+msgid "Wrap-around search"
+msgstr ""
+
 msgid "You can set the number of letters from the beginning of the current file name as the text pre-filled into virtual keyboard for easier input via group selection. For 'group selection' use 'CH+/CH-' buttons."
 msgstr ""
 
-#: ../ui.py:1225
 msgid "You can set the number of letters from the end of the current file name as the text pre-filled into virtual keyboard for easier input via group selection. For 'group selection' use 'CH+/CH-' buttons."
 msgstr ""
 
-#: ../ui.py:1221
-msgid "You can set what will group selection use - start of title, end of title or contains in title."
+msgid "You can set what the group selection uses: the start of the title, the end of the title or a text in the title."
 msgstr ""
 
-#: ../ui.py:91
 msgid "Z-a sort"
 msgstr ""
 
-#: ../ui.py:69
+msgid "as whole titles"
+msgstr ""
+
+msgid "behind the values"
+msgstr ""
+
+msgid "comma"
+msgstr ""
+
 msgid "contains in title"
 msgstr ""
 
-#: ../ui.py:383
 msgid "contains..."
 msgstr ""
 
-#: ../ui.py:595
 msgid "date"
 msgstr ""
 
-#: ../ui.py:590
+msgid "date and time"
+msgstr ""
+
+msgid "dot"
+msgstr ""
+
 msgid "duration"
 msgstr ""
 
-#: ../ui.py:69
+#, python-format
+msgid "duration [%s]"
+msgstr ""
+
 msgid "end title"
 msgstr ""
 
-#: ../ui.py:381
 msgid "ends with..."
 msgstr ""
 
-#: ../ui.py:588 ../ui.py:600
+msgid "in hours"
+msgstr ""
+
+msgid "in minutes"
+msgstr ""
+
+msgid "min"
+msgstr ""
+
 msgid "name"
 msgstr ""
 
-#: ../ui.py:591 ../ui.py:600
 msgid "path"
 msgstr ""
 
-#: ../ui.py:593
+msgid "press OK"
+msgstr ""
+
 msgid "service name"
 msgstr ""
 
-#: ../ui.py:588 ../ui.py:600
 msgid "size"
 msgstr ""
 
-#: ../ui.py:69
+#, python-format
+msgid "size [%s]"
+msgstr ""
+
 msgid "start title"
 msgstr ""
 
-#: ../ui.py:379
 msgid "starts with..."
 msgstr ""
 
-#: ../ui.py:597
 msgid "time"
 msgstr ""
 
-#: ../ui.py:1198
 #, python-format
-msgid "v.%s"
+msgid "up to %s"
 msgstr ""

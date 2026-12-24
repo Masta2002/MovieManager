@@ -1,0 +1,970 @@
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Enigma2 ManagerAutofs Plugin\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-24 01:00+0100\n"
+"PO-Revision-Date: 2025-07-07 13:20+0200\n"
+"Last-Translator: ims <ims@openpli.org>\n"
+"Language-Team: PLi\n"
+"Language: cs_CZ\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=3; plural=(n==1 ? 0 : n>=2 && n<=4 ? 1 : 2);\n"
+"X-Generator: Poedit 3.6\n"
+
+#, python-format
+msgid ""
+"\n"
+"\n"
+"Note: it is not available with '%s'"
+msgstr ""
+"\n"
+"\n"
+"Pozn.: není k dispozici při použití '%s'"
+
+#, python-format
+msgid ""
+"\n"
+"Found %d possible duplicate."
+msgid_plural ""
+"\n"
+"Found %d possible duplicates."
+msgstr[0] ""
+"\n"
+"Nalezena %d možá duplicita."
+msgstr[1] ""
+"\n"
+"Nalezeny %d možné duplicity."
+msgstr[2] ""
+"\n"
+"Nalezeno %d možných duplicit."
+
+#, python-format
+msgid " (%ss)"
+msgstr " (%ss)"
+
+msgid " - items placed in trash can will not be deleted"
+msgstr " - položky v koši nebudou smazány"
+
+#, python-format
+msgid " - with %s file that belongs to it (subtitle, picture, text)"
+msgid_plural " - with %s files that belong to them (subtitles, pictures, texts)"
+msgstr[0] ""
+msgstr[1] ""
+msgstr[2] ""
+
+#, python-format
+msgid "%.0f GB"
+msgstr "%.0f GB"
+
+#, python-format
+msgid "%.0f MB"
+msgstr "%.0f MB"
+
+#, python-format
+msgid "%.0f kB"
+msgstr "%.0f MB"
+
+#, python-format
+msgid "%.2f GB"
+msgstr "%.2f GB"
+
+#, python-format
+msgid "%d B"
+msgstr "%d B"
+
+#, python-format
+msgid "%s free"
+msgstr ""
+
+#, python-format
+msgid "'%s' is being recorded and was skipped."
+msgstr ""
+
+#, python-format
+msgid "( %s item already exists in the trash can, so it cannot be deleted. )"
+msgid_plural "( %s items already exist in the trash can, so they cannot be deleted. )"
+msgstr[0] "( %s položka již v koši existuje, takže nemůže být smazána )"
+msgstr[1] "( %s položky již v koši existují, takže nemohou být smazané )"
+msgstr[2] "( %s položek již v koši existuje, takže nemohou být smazané )"
+
+#, python-format
+msgid "( %s item in trash can was not deleted )"
+msgid_plural "( %s items in trash can were not deleted )"
+msgstr[0] "( %s položka v koši nebyla smazána )"
+msgstr[1] "( %s položky v koši nebyly smazány )"
+msgstr[2] "( %s položek v koši nebylo smazáno )"
+
+#, python-format
+msgid "( %s running recording was not deleted )"
+msgid_plural "( %s running recordings were not deleted )"
+msgstr[0] ""
+msgstr[1] ""
+msgstr[2] ""
+
+msgid "(Note: change will cancel all selections.)"
+msgstr "(Pozn: změna zruší všechna označení.)"
+
+msgid "A-z sort"
+msgstr "A-z"
+
+msgid "About MovieManager"
+msgstr ""
+
+msgid "Action"
+msgstr "Výběr akce"
+
+msgid "Add date or time to the extended list."
+msgstr "Přidává datum a čas do rozšířeného seznamu."
+
+msgid "Add or remove item of selection"
+msgstr "Přidat nebo odebrat z výběru"
+
+msgid "Add the duration in hours or minutes to the extended list. Creating the list takes longer."
+msgstr "Přidává délku trvání v hodinách nebo minutách do rozšířeného seznamu. Prodlužuje dobu vytváření."
+
+msgid "Add the file size in the selected unit to the extended list."
+msgstr "Přidává velikost souboru ve zvolených jednotkách do rozšířeného seznamu."
+
+msgid "Add the service name to the extended list."
+msgstr "Přidává název programu do rozšířeného seznamu."
+
+#, python-format
+msgid "Add to selection (%s)"
+msgstr "Přidat do výběru (%s)"
+
+msgid "All"
+msgstr "Vše"
+
+#, python-format
+msgid "Are you sure you want to delete %s selected bookmark?"
+msgid_plural "Are you sure you want to delete %s selected bookmarks?"
+msgstr[0] "Opravdu chcete smazat %s označenou záložku?"
+msgstr[1] "Opravdu chcete smazat %s označené záložky?"
+msgstr[2] "Opravdu chcete smazat %s označených záložek?"
+
+#, python-format
+msgid "Are you sure you want to delete %s selected file?"
+msgid_plural "Are you sure you want to delete %s selected files?"
+msgstr[0] "Opravdu chcete smazat %s označený soubor?"
+msgstr[1] "Opravdu chcete smazat %s označené soubory?"
+msgstr[2] "Opravdu chcete smazat %s označených souborů?"
+
+#, python-format
+msgid "Are you sure you want to delete %s setting?"
+msgid_plural "Are you sure you want to delete %s settings?"
+msgstr[0] "Opravdu chcete smazat %s nastavení?"
+msgstr[1] "Opravdu chcete smazat %s nastavení?"
+msgstr[2] "Opravdu chcete smazat %s nastavení?"
+
+msgid "Audio files"
+msgstr "Audio soubory"
+
+msgid "Author"
+msgstr ""
+
+msgid "CSFD plugin version"
+msgstr "Verze CSFD pluginu"
+
+msgid "Cancel"
+msgstr "Zavřít"
+
+msgid "Close"
+msgstr "Zavřít"
+
+msgid "Close playback?"
+msgstr "Ukončit přehrávání?"
+
+msgid "Close the window with duplicates"
+msgstr "Zavřít okno s duplicitami"
+
+msgid "Compare case sensitive"
+msgstr "Rozlišovat velikost písmen"
+
+msgid "Continue the search at the other end of the list."
+msgstr "Možnost hledat soubory v seznamu stále dokola."
+
+msgid "Contributors"
+msgstr ""
+
+msgid "Copy current file or selected file(s) to directory."
+msgstr "Kopírovat aktuální soubor nebo označené soubory do adresáře."
+
+msgid "Copy to..."
+msgstr "Kopírovat do..."
+
+msgid "Copy, move, rename and delete several files at once"
+msgstr ""
+
+msgid "Copy, move, rename and delete several recordings and media files at once."
+msgstr ""
+
+msgid "Create a movie list from all active bookmarks and selected directories. Please be patient, it takes some time. In 'Options...' it can be limited to some file types and subdirectories can be included."
+msgstr "Vytvoří seznam souborů ze všech aktivních záložek a vybraných adresářů. Prosím, buďte trpěliví, trvá to delší dobu. V nastavení může být omezeno na některé typy souborů a může být povoleno i prohledávání podadresářů."
+
+msgid "Create bookmark for selected directory:"
+msgstr "Vytvořte záložku pro zvolený adresář:"
+
+msgid "Create directory"
+msgstr "Založit adresář"
+
+msgid "Create new directory in current directory."
+msgstr "Založit nový adresář v aktuálním adresáři."
+
+msgid "Create target directories as bookmarks for copy and move:"
+msgstr "Založte cílové adresáře jako záložky pro kopírování a přesun:"
+
+msgid "Current item info"
+msgstr "Informace o aktuální položce"
+
+msgid "Czech"
+msgstr ""
+
+msgid "DVD images"
+msgstr "DVD obrazy"
+
+msgid "Date"
+msgstr "Datum"
+
+msgid "Date - latest top"
+msgstr "Datum - nejnovější nahoře"
+
+msgid "Date - oldest top"
+msgstr "Datum - nejstarší nahoře"
+
+msgid "Decimal separator"
+msgstr "Oddělovač desetinných míst"
+
+msgid "Delete"
+msgstr "Smazat"
+
+msgid "Delete current file or selected file(s)."
+msgstr "Odstranit aktuální soubor nebo označené soubory."
+
+msgid "Delete failed!"
+msgstr "Smazání selhalo!"
+
+msgid "Delete selected"
+msgstr "Smazat vybrané"
+
+msgid "Deleted files will be moved to trash can."
+msgstr "Smazané soubory budou umístěny do koše."
+
+#, python-format
+msgid "Destination '%s' has only %s free space!"
+msgstr "Zařízení '%s' má k dispozici pouze %s volného místa!"
+
+msgid "Directories list"
+msgstr "Seznam adresářů"
+
+msgid "Directories with local setting"
+msgstr "Adresáře s lokálním nastavením"
+
+msgid "Display all existing bookmarks in box. Unwanted or unnecessary bookmarks can be removed or edited."
+msgstr "Zobrazí všechny existující záložky v přijímači. Nechtěné nebo nepotřebné záložky mohou být odstraněny nebo upraveny."
+
+msgid "Duplicate detection and display mode:"
+msgstr "Způsob vyhledání a zobrazení duplicit:"
+
+#, python-format
+msgid "Duplicates (titles compared %s)"
+msgstr "Duplicity (názvy porovnávány %s)"
+
+msgid "Duplicates are detected based on the part of the title up to the selected comma ',' (because some programs are re-broadcast with an additional phrase in the title), or on the whole title. Therefore, some duplicates may not be actual duplicates."
+msgstr "Duplicitní záznamy jsou detekovány na základě části názvu až po zvolenou čárku ',' (protože některé pořady jsou znovu vysílány s doplňujícím výrazem v názvu), nebo podle celého názvu. Proto některé duplicity nemusí být skutečnými duplicitami."
+
+msgid "Duration"
+msgstr "Délka"
+
+msgid "Duration:"
+msgstr "Délka:"
+
+msgid "Dutch"
+msgstr ""
+
+msgid "Edit"
+msgstr "Upravit"
+
+msgid "Edit bookmark"
+msgstr "Upravit záložku"
+
+msgid "Edit bookmarks..."
+msgstr "Upravit záložky..."
+
+msgid "Edit current bookmark"
+msgstr "Upravit aktuální záložku"
+
+msgid "Enable 'Edit bookmark...'"
+msgstr "Povolit 'Upravit záložky...'"
+
+msgid "Enable 'Manage files in active bookmarks...'"
+msgstr "Povolit 'Správa souborů v aktivních záložkách...'"
+
+msgid "Enable 'Remove local directory setting...'"
+msgstr "Povolit 'Odstranit místní nastavení adresářů...'"
+
+msgid "Enable 'Show duplicates'"
+msgstr "Povolit 'Zobrazit duplicity'"
+
+msgid "Enable refresh bookmarks before each 'Manage files in active bookmarks'. It will add extra time."
+msgstr "Povolit aktualizovat záložky před každým provedením 'Správa souborů v aktivních záložkách'. Prodlouží čas zpracování."
+
+msgid "Enable the menu item to delete local directory settings. It depends on the directories shown in the list."
+msgstr "Povoluje položku pro mazání lokálního nastavení adresářů v menu. Závisí na zobrazených adresářích v seznamu."
+
+msgid "Enable the menu item to edit bookmarks."
+msgstr "Povolit v menu nástroj pro úpravu záložek."
+
+msgid "Enable the menu item to look for duplicate movie names in an existing csv file."
+msgstr "Povoluje položku pro kontrolu existujícího CSV souboru a vyhledání duplicitních pořadů v názvech."
+
+msgid "Enable the menu item to manage the movies in all active bookmarks as one list."
+msgstr "Povoluje v menu položku pro správu souborů ze všech aktivních záložek v jednom seznamu."
+
+#, python-format
+msgid "Enter string for replacement '%s' in selected filenames:"
+msgstr "Zadejte text pro nahrazení '%s' v označených názvech souborů:"
+
+msgid "Enter string for replacement in selected filenames:"
+msgstr "Zadejte text pro nahrazení v označených názvech souborů:"
+
+msgid "Error"
+msgstr "Chyba"
+
+msgid "Exit plugin"
+msgstr "Zavřít plugin"
+
+msgid "File was not found..."
+msgstr "Soubor nenalezen..."
+
+msgid "Find file"
+msgstr "Najít soubor"
+
+msgid "Find file/next file"
+msgstr "Najít soubor/další soubor"
+
+msgid "Find file/previous file"
+msgstr "Najít soubor/předchozí soubor"
+
+msgid "French"
+msgstr ""
+
+msgid "Full title, filtered"
+msgstr "Celý název, filtrované"
+
+msgid "Full title, marked in list"
+msgstr "Celý název, označené v seznamu"
+
+msgid "German"
+msgstr ""
+
+msgid "Go to first item"
+msgstr "Přejít na první položku v seznamu"
+
+msgid "Go to last item"
+msgstr "Přejít na poslední položku v seznamu"
+
+msgid "Group selection - add"
+msgstr "Skupinový výběr - přidat"
+
+msgid "Group selection - remove"
+msgstr "Skupinový výběr - odebrat"
+
+msgid "If enabled, DVD image files are added to the list."
+msgstr "Jestliže je povoleno, jsou do seznamu přidávány soubory obrazů dvd."
+
+msgid "If enabled, audio files are added to the list."
+msgstr "Jestliže je povoleno, jsou do seznamu přidávány audio soubory."
+
+msgid "If enabled, other movie files are added to the list."
+msgstr "Jestliže je povoleno, jsou do seznamu přidávány ostatní filmové soubory."
+
+msgid "If enabled, pictures are added to the list."
+msgstr "Jestliže je povoleno, jsou do seznamu přidávány obrázky."
+
+msgid "If enabled, recordings are added to the list."
+msgstr "Jestliže je povoleno, jsou do seznamu přidávány nahrané filmy."
+
+msgid "If enabled, subdirectories are used, too (it will take longer)."
+msgstr "Pokud je povoleno, použijí se také podadresáře (spotřebuje více času)."
+
+msgid "If enabled, the selector stays on the same file when the plugin is started."
+msgstr "Jestliže je povoleno, je po startu zachovávána pozice kurzoru v seznamu."
+
+msgid "Include files of the movie"
+msgstr ""
+
+msgid "Include trash cans"
+msgstr "Včetně košů"
+
+msgid "Including selected directories"
+msgstr "Včetně vybraných podadresářů"
+
+msgid "Including subdirectories"
+msgstr "Zahrnout podadresáře"
+
+msgid "Individual lists and content of individual lists are sorted alphabetically."
+msgstr "Jednotlivé seznamy a jejich obsah jsou tříděny abecedně."
+
+msgid "Inversion"
+msgstr "Inverze"
+
+msgid "Invert selection"
+msgstr "Inverze výběru"
+
+msgid "Items from subdirectories of the selected directories are added to the list, too."
+msgstr "Soubory z podadresářů vybraných adresářů budou přidávány do seznamu také."
+
+msgid "Items from the selected directories are added to the list created with 'Manage files in active bookmarks...', too."
+msgstr "Soubory z vybraných adresářů budou také přidávány do seznamu vytvářeného pomocí 'Správa souborů v aktivních záložkách...'."
+
+msgid "Items from trash cans are added to the list, too."
+msgstr "Do seznamu budou přidávány též soubory z košů."
+
+msgid "Keep selector position"
+msgstr "Zachovávat pozici"
+
+msgid "Less of title"
+msgstr "Méně z názvu"
+
+msgid "License"
+msgstr ""
+
+msgid "List of bookmarks"
+msgstr "Seznam záložek"
+
+msgid "List of files"
+msgstr "Seznam souborů"
+
+msgid "List of files is empty. Try to change the filter in the options."
+msgstr "Seznam souborů je prázdný. Zkuste změnit filtr v nastavení."
+
+#, python-format
+msgid "List was saved to '%s'"
+msgstr "Seznam uložen do '%s'"
+
+msgid "Lists and content A-z"
+msgstr "Seznamy a jejich obsah abecedně"
+
+msgid "Location:"
+msgstr "Umístění:"
+
+msgid "Longer part of title (later comma or full) for comparison"
+msgstr "Porovnává delší část názvu (pozdější čárka nebo celý)"
+
+msgid "Look for duplicate movie names in an existing csv file."
+msgstr "Kontrola existujícího CSV souboru a vyhledání duplicitních pořadů."
+
+msgid "Look for duplicate movie names in the current list."
+msgstr "Kontrola existujícího seznamu a vyhledání duplicit v názvech."
+
+msgid "Manage files in active bookmarks..."
+msgstr "Správa souborů v aktivních záložkách..."
+
+msgid "More of title"
+msgstr "Více z názvu"
+
+msgid "Move current file or selected file(s) to directory."
+msgstr "Přemístit aktuální soubor nebo označené soubory do adresáře."
+
+msgid "Move down a screen"
+msgstr ""
+
+msgid "Move selector to next item"
+msgstr "Přesunout kurzor na další položku"
+
+msgid "Move to..."
+msgstr "Přesunout do..."
+
+msgid "Move up a screen"
+msgstr ""
+
+msgid "Movie manager"
+msgstr "Správce souborů"
+
+msgid "MovieManager"
+msgstr "Správce souborů"
+
+#, python-format
+msgid "New directory name in '%s'"
+msgstr "Název nového adresáře v '%s'"
+
+msgid "No"
+msgstr "Ne"
+
+msgid "No next file was found..."
+msgstr "Žádný další soubor nenalezen..."
+
+msgid "Options"
+msgstr ""
+
+msgid "Options..."
+msgstr "Možnosti..."
+
+msgid "Original"
+msgstr ""
+
+msgid "Original list"
+msgstr "Původní seznam"
+
+msgid "Original list - reversed"
+msgstr "Původní seznam - opačně"
+
+msgid "Other"
+msgstr "Další"
+
+msgid "Other movie files"
+msgstr "Ostatní filmové soubory"
+
+msgid "Path for 'csv' file"
+msgstr "Cesta pro 'csv' soubor"
+
+msgid "Pictures"
+msgstr "Obrázky"
+
+msgid "Play"
+msgstr "Přehrát"
+
+msgid "Play selected..."
+msgstr "Přehrát označené..."
+
+msgid "Playback all selected files."
+msgstr "Přehrát všechny označené soubory."
+
+msgid "Playback current file."
+msgstr "Přehrát aktuální soubor."
+
+msgid "Pre-fill first 'n' filename chars to virtual keyboard"
+msgstr "Předvyplnit prvních 'n' znaků názvu do virtuální klávesnice"
+
+msgid "Pre-fill last 'n' filename chars to virtual keyboard"
+msgstr "Předvyplnit posledních 'n' znaků názvu do virtuální klávesnice"
+
+msgid "Press 'OK' and select directories as bookmarks."
+msgstr "Stiskněte 'OK' a přidejte adresář jako záložku."
+
+msgid "Press 'OK' and set target directories as bookmarks for easier selection of target when copying and moving files."
+msgstr "Stiskněte 'OK' a nastavte cílové adresáře jako záložky pro jednodušší výběr při kopírování a přemísťování souborů."
+
+msgid "Preview"
+msgstr "Náhled"
+
+msgid "Recorded:"
+msgstr "Nahráno:"
+
+msgid "Recordings"
+msgstr "Nahrané filmy"
+
+msgid "Refresh bookmarks"
+msgstr "Aktualizovat záložky"
+
+msgid "Remove"
+msgstr "Smazat"
+
+msgid "Remove current item or select items with 'OK' or 'Inversion' and then use remove."
+msgstr "Smažte aktuální položku nebo vyberte položky pomocí 'OK' nebo 'Inverze' a poté smažte."
+
+#, python-format
+msgid "Remove from selection (%s)"
+msgstr "Odebrat z výběru (%s)"
+
+msgid "Remove local directory setting..."
+msgstr "Odstranit místní nastavení adresářů..."
+
+msgid "Remove local setting '.e2settings.pkl' in selected directories."
+msgstr "Smaže lokální nastavení '.e2settings.pkl' ve vybraných adresářích."
+
+msgid "Rename"
+msgstr "Přejmenovat"
+
+msgid "Rename current file."
+msgstr "Přejmenovat aktuální soubor."
+
+msgid "Rename with string replacement"
+msgstr "Přejmenovat pomocí náhrady textu"
+
+msgid "Replace string in selected files. Useful e.g. for changing numbering format of episodes."
+msgstr "Nahrazuje text ve vybraných názvech souborů. Užitečné např. pro hromadnou změnu formátu číslování epizod."
+
+msgid "Reset playback position"
+msgstr "Resetovat pozici přehrávání"
+
+msgid "Reset playback position for all marked files in movielist."
+msgstr "Zresetovat pozici přehrávání pro všechny označené soubory v seznamu."
+
+msgid "Russian"
+msgstr ""
+
+msgid "Same source and target directory!"
+msgstr "Stejný zdrojový a cílový adresář!"
+
+msgid "Save an extended '.csv' file list with more data. It takes more time."
+msgstr "Ukládat rozšířený '.csv' seznam s více daty. Vytváření souboru zabere více času."
+
+#, python-format
+msgid "Save current movielist to '%s' directory as '.csv' file."
+msgstr "Uložit aktuální seznam souborů do '%s' jako '.csv' soubor."
+
+msgid "Save extended list"
+msgstr "Ukládat rozšířený seznam"
+
+msgid "Save list"
+msgstr "Uložit seznam"
+
+#, python-format
+msgid "Save list to '%s'"
+msgstr "Uložit seznam do '%s'"
+
+msgid "Search file by"
+msgstr "Hledat soubor podle"
+
+msgid "Search files by the text at the beginning of the title or anywhere in the title."
+msgstr "Zvolte, zda hledat soubor podle textu na začátku názvu nebo podle obsaženého textu v názvu."
+
+msgid "Search for a file in the list. When it is found, the selector is moved to it. In the list, key '0' searches the next file forward and key '8' the next file backward."
+msgstr "Hledá soubor v seznamu. Jestliže je soubor nalezen, kurzor se přesune na tento soubor. V seznamu můžete použít '0' pro hledání dalšího odpovídajícího souboru a '8' pro hledání předcházejícího odpovídajícího souboru."
+
+msgid "Search in group selection by"
+msgstr "Skupinový výběr vyhledává podle"
+
+msgid "Seek backward (enter time)"
+msgstr "Přeskočit dozadu (zadat čas)"
+
+msgid "Seek forward (enter time)"
+msgstr "Přeskočit dopředu (zadat čas)"
+
+msgid "Select action"
+msgstr "Zvolte akci"
+
+msgid "Select destination to copy selected files..."
+msgstr "Zvolte umístění pro kopírování vybraných souborů..."
+
+msgid "Select destination to move selected files..."
+msgstr "Zvolte umístění pro přemístění vybraných souborů..."
+
+msgid "Select directory to save 'csv' file."
+msgstr "Zadat adresář pro ukládání csv' souboru."
+
+msgid "Select directory to save 'csv' file:"
+msgstr "Zadejte adresář pro ukládání csv' souboru:"
+
+msgid "Select operation:"
+msgstr "Zvolte operaci:"
+
+msgid "Selected items are sorted at the beginning of the list."
+msgstr "Označené položky jsou umístěny na začátku seznamu."
+
+msgid "Selected top"
+msgstr "Označené nahoře"
+
+msgid "Selected top."
+msgstr "Označené nahoře."
+
+#, python-format
+msgid "Selected: %s"
+msgstr "Označeno: %s"
+
+msgid "Separator for the decimal numbers of the file sizes in the 'csv' file."
+msgstr "Použitý oddělovač desetinných míst pro velikosti souborů v 'csv' souboru."
+
+msgid "Service name"
+msgstr "Název programu"
+
+msgid "Service:"
+msgstr "Program:"
+
+msgid "Set 'yes' if you want to add target directories to the bookmarks."
+msgstr "Jestliže chcete přidávat cílové adresáře do záložek, zvolte 'Ano' ."
+
+#, python-format
+msgid "Set path '%s' is invalid!"
+msgstr "Nastavená cesta '%s' je neplatná!"
+
+msgid "Set sort type for current movielist."
+msgstr "Nastavit třídění pro aktuální seznam."
+
+msgid "Sets whether to distinguish between upper case and lower case for searching."
+msgstr "Nastavuje, zda chcete při vyhledávání rozlišovat mezi velkými a malými písmeny."
+
+msgid "Shorter part of title (earlier comma) for comparison"
+msgstr "Porovnává kratší část názvu (dřívější čárka)"
+
+msgid "Show duplicates in CSV file"
+msgstr "Zobrazit duplicity v CSV souboru"
+
+msgid "Show duplicates in list"
+msgstr "Zobrazit duplicity v seznamu"
+
+msgid "Shows and hides info for the selected item"
+msgstr "Zobrazuje a skrývá informace o vybrané položce"
+
+msgid "Size - largest top"
+msgstr "Velikost - největší nahoře"
+
+msgid "Size - smallest top"
+msgstr "Velikost - nejmenší nahoře"
+
+msgid "Size and units"
+msgstr "Velikost a jednotky"
+
+msgid "Size:"
+msgstr "Velikost:"
+
+#, python-format
+msgid "Size: %s"
+msgstr "Velikost: %s"
+
+msgid "Skip backward"
+msgstr "Přeskočit dozadu"
+
+msgid "Skip forward"
+msgstr "Přeskočit dopředu"
+
+msgid "Sort by..."
+msgstr "Třídit podle..."
+
+msgid "Sort list"
+msgstr "Setřídit seznam"
+
+msgid "Sort list:"
+msgstr "Třídit seznam:"
+
+msgid "Sorted from A to Z."
+msgstr "Setříděno od A do Z."
+
+msgid "Sorted from Z to A."
+msgstr "Setříděno od Z do A."
+
+msgid "Source code"
+msgstr ""
+
+msgid "Stop"
+msgstr "Zastavit"
+
+msgid "Subtitles, pictures and texts with the name of the movie are copied, moved, renamed and deleted together with it."
+msgstr ""
+
+#, python-format
+msgid "Successfully deleted %(count)s file of %(total)s"
+msgid_plural "Successfully deleted %(count)s files of %(total)s"
+msgstr[0] "Úspěšně smazán %(count)s soubor z %(total)s"
+msgstr[1] "Úspěšně smazány %(count)s soubory z %(total)s"
+msgstr[2] "Úspěšně smazáno %(count)s souborů z %(total)s"
+
+msgid "Target directories"
+msgstr "Cílové adresáře"
+
+#, python-format
+msgid ""
+"The %s plugin is not installed!\n"
+"Please install it."
+msgstr ""
+"Plugin %s není nainstalovaný!\n"
+"Prosím, nainstalujte plugin."
+
+msgid "The 'OK' button moves the selector to the next item in the list."
+msgstr "Stisknutí tlačítka 'OK' přesune kurzor na další položku v seznamu."
+
+msgid "The CSV file does not exist or the path is not set correctly!"
+msgstr "CSV soubor neexistuje nebo cesta není nastavena správně!"
+
+#, python-format
+msgid "The directory '%s' does not exist."
+msgstr ""
+
+#, python-format
+msgid "The path %s already exists."
+msgstr "Cesta %s již existuje."
+
+#, python-format
+msgid ""
+"The trash can is not used, the file cannot be restored!\n"
+"Do you want to continue and delete %s selected file?"
+msgid_plural ""
+"The trash can is not used, the files cannot be restored!\n"
+"Do you want to continue and delete %s selected files?"
+msgstr[0] ""
+msgstr[1] ""
+msgstr[2] ""
+
+msgid "This is free software; you can redistribute it and/or modify it under the terms of the GNU General Public License. It is distributed without any warranty."
+msgstr ""
+
+msgid "Titles are compared using the text up to the first comma. Duplicates found are marked in the list."
+msgstr "Názvy jsou porovnávány do první čárky. Duplicity jsou označené v seznamu."
+
+msgid "Titles are compared using the text up to the first comma. Only duplicates are displayed."
+msgstr "Názvy jsou porovnávány do první čárky. Jsou zobrazené pouze duplicity."
+
+msgid "Titles are compared using the text up to the second comma. Duplicates found are marked in the list."
+msgstr "Názvy jsou porovnávány do druhé čárky. Duplicity jsou označené v seznamu."
+
+msgid "Titles are compared using the text up to the second comma. Only duplicates are displayed."
+msgstr "Názvy jsou porovnávány do druhé čárky. Jsou zobrazené pouze duplicity."
+
+msgid "Titles are compared using the text up to the third comma. Duplicates found are marked in the list."
+msgstr "Názvy jsou porovnávány do třetí čárky. Duplicity jsou označené v seznamu."
+
+msgid "Titles are compared using the text up to the third comma. Only duplicates are displayed."
+msgstr "Názvy jsou porovnávány do třetí čárky. Jsou zobrazené pouze duplicity."
+
+msgid "Translations"
+msgstr ""
+
+msgid "Type part of the text in title and press Enter:"
+msgstr "Zadejte část textu v názvu a stiskněte Enter:"
+
+msgid "Type several first characters in title and press Enter:"
+msgstr "Zadejte několik prvních znaků v názvu a stiskněte Enter:"
+
+msgid "Up to 1st comma, filtered"
+msgstr "Do 1. čárky, filtrované"
+
+msgid "Up to 1st comma, marked in list"
+msgstr "Do 1. čárky, označené v seznamu"
+
+msgid "Up to 2nd comma, filtered"
+msgstr "Do 2. čárky, filtrované"
+
+msgid "Up to 2nd comma, marked in list"
+msgstr "Do 2. čárky, označené v seznamu"
+
+msgid "Up to 3rd comma, filtered"
+msgstr "Do 3. čárky, filtrované"
+
+msgid "Up to 3rd comma, marked in list"
+msgstr "Do 2. čárky, označené v seznamu"
+
+msgid "Update bookmarks depending on the current mount points. If the drives are sleeping, it takes some time before they wake up."
+msgstr "Aktualizovat záložky v závislosti na aktuálních bodech připojení. Jestliže jsou body připojení v úsporném režimu, bude nějakou dobu trvat, než se probudí."
+
+msgid "Update valid bookmarks"
+msgstr "Aktualizovat platné záložky"
+
+msgid "Use 'Menu' or 'Action' to select an operation. Mark multiple files with 'OK' or 'CH+/CH-'."
+msgstr "Zvolte 'Menu' nebo 'Výběr akce'. Pro označení více souborů použijte 'OK' nebo Ch+/Ch-'."
+
+msgid "Use 'OK' to select multiple items. List can be sorted with 'Info/Epg'."
+msgstr "Použijte 'OK' pro označení více záložek. Seznam lze třídit pomocí 'Info/Epg'."
+
+msgid "Use CSFD or CSFD Lite plugin version."
+msgstr "Používat CSFD nebo CSFD Lite plugin."
+
+msgid "Use sync"
+msgstr "Použít sync"
+
+msgid "Use target directory as bookmark"
+msgstr "Použít cílový adresář jako záložku"
+
+msgid "Use trash can"
+msgstr "Používat koš"
+
+msgid "Used 'Default' sorting in original lists. Lists are sorted one after another."
+msgstr "Použito 'výchozí' třídění v původních seznamech. Seznamy jsou řazeny za sebou."
+
+msgid "Version"
+msgstr ""
+
+msgid "Version, license and authors."
+msgstr ""
+
+msgid "Whole titles are compared. Duplicates found are marked in the list."
+msgstr "Jsou porovnávány celé názvy. Duplicity jsou označené v seznamu."
+
+msgid "Whole titles are compared. Only duplicates are displayed."
+msgstr "Jsou porovnávány celé názvy. Jsou zobrazené pouze duplicity."
+
+msgid "Wrap-around search"
+msgstr "Vyhledávat dokola"
+
+msgid "You can set the number of letters from the beginning of the current file name as the text pre-filled into virtual keyboard for easier input via group selection. For 'group selection' use 'CH+/CH-' buttons."
+msgstr "Můžete nastavit počet písmen od začátku aktuálního názvu souboru jako předvyplněný text do virtuální klávesnice pro snadnější zadávání pomocí skupinového výběru. Pro 'skupinový výběr' použijte tlačítka \"CH+/CH-\"."
+
+msgid "You can set the number of letters from the end of the current file name as the text pre-filled into virtual keyboard for easier input via group selection. For 'group selection' use 'CH+/CH-' buttons."
+msgstr "Můžete nastavit počet písmen od konce aktuálního názvu souboru jako předvyplněný text do virtuální klávesnice pro snadnější zadávání pomocí skupinového výběru. Pro 'skupinový výběr' použijte tlačítka \"CH+/CH-\"."
+
+msgid "You can set what the group selection uses: the start of the title, the end of the title or a text in the title."
+msgstr "Můžete zvolit, podle čeho bude skupinový výběr vybírat - podle začátku, podle konce nebo podle zadaného obsahu v názvu."
+
+msgid "Z-a sort"
+msgstr "Z-a"
+
+msgid "as whole titles"
+msgstr "jako celé názvy"
+
+msgid "behind the values"
+msgstr "za hodnotami"
+
+msgid "comma"
+msgstr "čárka"
+
+msgid "contains in title"
+msgstr "obsahu v názvu"
+
+msgid "contains..."
+msgstr "obsahuje..."
+
+msgid "date"
+msgstr "datum"
+
+msgid "date and time"
+msgstr "datum a čas"
+
+msgid "dot"
+msgstr "tečka"
+
+msgid "duration"
+msgstr "délka"
+
+#, python-format
+msgid "duration [%s]"
+msgstr "délka [%s]"
+
+msgid "end title"
+msgstr "konce názvu"
+
+msgid "ends with..."
+msgstr "končí na..."
+
+msgid "in hours"
+msgstr "v hodinách"
+
+msgid "in minutes"
+msgstr "v minutách"
+
+msgid "min"
+msgstr "min"
+
+msgid "name"
+msgstr "název"
+
+msgid "path"
+msgstr "umístění"
+
+msgid "press OK"
+msgstr "stiskněte 'OK'"
+
+msgid "service name"
+msgstr "název programu"
+
+msgid "size"
+msgstr "velikost"
+
+#, python-format
+msgid "size [%s]"
+msgstr "velikost [%s]"
+
+msgid "start title"
+msgstr "začátku názvu"
+
+msgid "starts with..."
+msgstr "začíná na..."
+
+msgid "time"
+msgstr "čas"
+
+#, python-format
+msgid "up to %s"
+msgstr "až po %s"

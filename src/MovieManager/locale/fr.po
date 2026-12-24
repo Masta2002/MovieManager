@@ -1,0 +1,953 @@
+# Language fr/LC translations for GithubIMS package.
+# Copyright (C) 2018 THE GithubIMS'S COPYRIGHT HOLDER
+# This file is distributed under the same license as the GithubIMS package.
+# Automatically generated, 2018.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: GithubIMS 21\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-24 01:00+0100\n"
+"PO-Revision-Date: 2019-07-28 20:49+0200\n"
+"Last-Translator: Automatically generated\n"
+"Language-Team: none\n"
+"Language: fr\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n > 1);\n"
+"X-Generator: Poedit 2.2.3\n"
+
+#, python-format
+msgid ""
+"\n"
+"\n"
+"Note: it is not available with '%s'"
+msgstr ""
+
+#, python-format
+msgid ""
+"\n"
+"Found %d possible duplicate."
+msgid_plural ""
+"\n"
+"Found %d possible duplicates."
+msgstr[0] ""
+msgstr[1] ""
+
+#, python-format
+msgid " (%ss)"
+msgstr " (%ss)"
+
+msgid " - items placed in trash can will not be deleted"
+msgstr ""
+
+#, python-format
+msgid " - with %s file that belongs to it (subtitle, picture, text)"
+msgid_plural " - with %s files that belong to them (subtitles, pictures, texts)"
+msgstr[0] ""
+msgstr[1] ""
+
+#, python-format
+msgid "%.0f GB"
+msgstr "%.0f GB"
+
+#, python-format
+msgid "%.0f MB"
+msgstr "%.0f MB"
+
+#, python-format
+msgid "%.0f kB"
+msgstr "%.0f kB"
+
+#, python-format
+msgid "%.2f GB"
+msgstr "%.2f GB"
+
+#, python-format
+msgid "%d B"
+msgstr "%d B"
+
+#, python-format
+msgid "%s free"
+msgstr ""
+
+#, python-format
+msgid "'%s' is being recorded and was skipped."
+msgstr ""
+
+#, python-format
+msgid "( %s item already exists in the trash can, so it cannot be deleted. )"
+msgid_plural "( %s items already exist in the trash can, so they cannot be deleted. )"
+msgstr[0] ""
+msgstr[1] ""
+
+#, python-format
+msgid "( %s item in trash can was not deleted )"
+msgid_plural "( %s items in trash can were not deleted )"
+msgstr[0] ""
+msgstr[1] ""
+
+#, python-format
+msgid "( %s running recording was not deleted )"
+msgid_plural "( %s running recordings were not deleted )"
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "(Note: change will cancel all selections.)"
+msgstr "(Remarque : le changement annulera toutes les sélections.)"
+
+msgid "A-z sort"
+msgstr "Tri A-z"
+
+msgid "About MovieManager"
+msgstr ""
+
+msgid "Action"
+msgstr "Action"
+
+msgid "Add date or time to the extended list."
+msgstr ""
+
+msgid "Add or remove item of selection"
+msgstr "Ajouter ou supprimer un élément de sélection"
+
+msgid "Add the duration in hours or minutes to the extended list. Creating the list takes longer."
+msgstr ""
+
+msgid "Add the file size in the selected unit to the extended list."
+msgstr ""
+
+msgid "Add the service name to the extended list."
+msgstr "Ajouter le nom du service dans la liste étendue."
+
+#, python-format
+msgid "Add to selection (%s)"
+msgstr "Ajouter à la sélection ( %s)"
+
+msgid "All"
+msgstr "Tous"
+
+#, python-format
+msgid "Are you sure you want to delete %s selected bookmark?"
+msgid_plural "Are you sure you want to delete %s selected bookmarks?"
+msgstr[0] "Êtes-vous sûr de supprimer %s signet sélectionné?"
+msgstr[1] "Êtes-vous sûr de supprimer %s signets sélectionnés?"
+
+#, python-format
+msgid "Are you sure you want to delete %s selected file?"
+msgid_plural "Are you sure you want to delete %s selected files?"
+msgstr[0] "Êtes-vous sûr de supprimer %s fichier sélectionné?"
+msgstr[1] "Êtes-vous sûr de supprimer %s fichiers sélectionnés?"
+
+#, python-format
+msgid "Are you sure you want to delete %s setting?"
+msgid_plural "Are you sure you want to delete %s settings?"
+msgstr[0] "Êtes-vous sûr de supprimer %s le paramètre?"
+msgstr[1] "Êtes-vous sûr de supprimer %s les paramètres?"
+
+msgid "Audio files"
+msgstr "Fichiers audio"
+
+msgid "Author"
+msgstr ""
+
+msgid "CSFD plugin version"
+msgstr ""
+
+msgid "Cancel"
+msgstr "Annuler"
+
+msgid "Close"
+msgstr "Fermer"
+
+msgid "Close playback?"
+msgstr "Terminer la lecture?"
+
+msgid "Close the window with duplicates"
+msgstr ""
+
+msgid "Compare case sensitive"
+msgstr "Comparaison sensible à la case"
+
+msgid "Continue the search at the other end of the list."
+msgstr ""
+
+msgid "Contributors"
+msgstr ""
+
+msgid "Copy current file or selected file(s) to directory."
+msgstr "Copiez le fichier actuel ou le(s) fichier(s) sélectionné(s) à l'annuaire."
+
+msgid "Copy to..."
+msgstr "Copier vers..."
+
+msgid "Copy, move, rename and delete several files at once"
+msgstr ""
+
+msgid "Copy, move, rename and delete several recordings and media files at once."
+msgstr ""
+
+msgid "Create a movie list from all active bookmarks and selected directories. Please be patient, it takes some time. In 'Options...' it can be limited to some file types and subdirectories can be included."
+msgstr ""
+
+msgid "Create bookmark for selected directory:"
+msgstr ""
+
+msgid "Create directory"
+msgstr "Créer un répertoire"
+
+msgid "Create new directory in current directory."
+msgstr "Créez un nouvel annuaire dans le répertoire actuel."
+
+msgid "Create target directories as bookmarks for copy and move:"
+msgstr ""
+
+msgid "Current item info"
+msgstr "Informations sur l'article actuel"
+
+msgid "Czech"
+msgstr ""
+
+msgid "DVD images"
+msgstr "Images DVD"
+
+msgid "Date"
+msgstr "Date"
+
+msgid "Date - latest top"
+msgstr ""
+
+msgid "Date - oldest top"
+msgstr ""
+
+msgid "Decimal separator"
+msgstr ""
+
+msgid "Delete"
+msgstr "Supprimer"
+
+msgid "Delete current file or selected file(s)."
+msgstr "Supprimer le fichier actuel ou les fichiers sélectionnés."
+
+msgid "Delete failed!"
+msgstr "L'effacement a échoué!"
+
+msgid "Delete selected"
+msgstr "Effacer les sélectionner"
+
+msgid "Deleted files will be moved to trash can."
+msgstr ""
+
+#, python-format
+msgid "Destination '%s' has only %s free space!"
+msgstr "Sur la destination ' %s' est %s espace libre seulement!"
+
+msgid "Directories list"
+msgstr ""
+
+msgid "Directories with local setting"
+msgstr "Répertoires avec paramètre locaux"
+
+msgid "Display all existing bookmarks in box. Unwanted or unnecessary bookmarks can be removed or edited."
+msgstr ""
+
+msgid "Duplicate detection and display mode:"
+msgstr ""
+
+#, python-format
+msgid "Duplicates (titles compared %s)"
+msgstr ""
+
+msgid "Duplicates are detected based on the part of the title up to the selected comma ',' (because some programs are re-broadcast with an additional phrase in the title), or on the whole title. Therefore, some duplicates may not be actual duplicates."
+msgstr ""
+
+msgid "Duration"
+msgstr "Durée"
+
+msgid "Duration:"
+msgstr ""
+
+msgid "Dutch"
+msgstr ""
+
+msgid "Edit"
+msgstr ""
+
+msgid "Edit bookmark"
+msgstr ""
+
+msgid "Edit bookmarks..."
+msgstr ""
+
+msgid "Edit current bookmark"
+msgstr ""
+
+msgid "Enable 'Edit bookmark...'"
+msgstr ""
+
+msgid "Enable 'Manage files in active bookmarks...'"
+msgstr "Activer 'gérer les fichiers dans les signets actifs... '"
+
+msgid "Enable 'Remove local directory setting...'"
+msgstr "Activer 'Supprimer le paramètre d'annuaire local...'"
+
+msgid "Enable 'Show duplicates'"
+msgstr ""
+
+msgid "Enable refresh bookmarks before each 'Manage files in active bookmarks'. It will add extra time."
+msgstr "Activer l’actualisation des signets avant chaque « Gérer les fichiers dans les signets actifs ». Ajoutera du temps supplémentaire."
+
+msgid "Enable the menu item to delete local directory settings. It depends on the directories shown in the list."
+msgstr "Activer l'élément pour supprimer le paramètre du répertoire local dans le menu. Cela dépend des répertoires affichés dans la liste des films."
+
+msgid "Enable the menu item to edit bookmarks."
+msgstr ""
+
+msgid "Enable the menu item to look for duplicate movie names in an existing csv file."
+msgstr ""
+
+msgid "Enable the menu item to manage the movies in all active bookmarks as one list."
+msgstr "Activer l’élément du menu pour gérer les films dans tous les signets actifs comme une liste."
+
+#, python-format
+msgid "Enter string for replacement '%s' in selected filenames:"
+msgstr ""
+
+msgid "Enter string for replacement in selected filenames:"
+msgstr ""
+
+msgid "Error"
+msgstr "Erreur"
+
+msgid "Exit plugin"
+msgstr "Quitter le plugin"
+
+msgid "File was not found..."
+msgstr ""
+
+msgid "Find file"
+msgstr ""
+
+msgid "Find file/next file"
+msgstr ""
+
+msgid "Find file/previous file"
+msgstr ""
+
+msgid "French"
+msgstr ""
+
+msgid "Full title, filtered"
+msgstr ""
+
+msgid "Full title, marked in list"
+msgstr ""
+
+msgid "German"
+msgstr ""
+
+msgid "Go to first item"
+msgstr ""
+
+msgid "Go to last item"
+msgstr ""
+
+msgid "Group selection - add"
+msgstr "Sélection de groupe - ajouter"
+
+msgid "Group selection - remove"
+msgstr "Sélection de groupe - supprimer"
+
+msgid "If enabled, DVD image files are added to the list."
+msgstr "Si activé, puis sera ajouté des fichiers image DVD dans la liste."
+
+msgid "If enabled, audio files are added to the list."
+msgstr "Si activé, puis sera ajouté des fichiers audio dans la liste."
+
+msgid "If enabled, other movie files are added to the list."
+msgstr ""
+
+msgid "If enabled, pictures are added to the list."
+msgstr "Si activé, puis sera ajouté des images dans la liste."
+
+msgid "If enabled, recordings are added to the list."
+msgstr ""
+
+msgid "If enabled, subdirectories are used, too (it will take longer)."
+msgstr "Si activé, puis les sous-répertoires seront aussi utilisé (il faudra plus longtemps)."
+
+msgid "If enabled, the selector stays on the same file when the plugin is started."
+msgstr "Si activée, alors la position du sélecteur au démarrage est maintenue dans la liste des éléments."
+
+msgid "Include files of the movie"
+msgstr ""
+
+msgid "Include trash cans"
+msgstr ""
+
+msgid "Including selected directories"
+msgstr ""
+
+msgid "Including subdirectories"
+msgstr "Sous-répertoires inclus"
+
+msgid "Individual lists and content of individual lists are sorted alphabetically."
+msgstr ""
+
+msgid "Inversion"
+msgstr "Inversion"
+
+msgid "Invert selection"
+msgstr "Inverser la sélection"
+
+msgid "Items from subdirectories of the selected directories are added to the list, too."
+msgstr ""
+
+msgid "Items from the selected directories are added to the list created with 'Manage files in active bookmarks...', too."
+msgstr ""
+
+msgid "Items from trash cans are added to the list, too."
+msgstr ""
+
+msgid "Keep selector position"
+msgstr "Pour maintenir la position du sélecteur"
+
+msgid "Less of title"
+msgstr ""
+
+msgid "License"
+msgstr ""
+
+msgid "List of bookmarks"
+msgstr "Liste des signets"
+
+msgid "List of files"
+msgstr "Liste des fichiers"
+
+msgid "List of files is empty. Try to change the filter in the options."
+msgstr ""
+
+#, python-format
+msgid "List was saved to '%s'"
+msgstr "Liste a été enregistrée vers '%s'"
+
+msgid "Lists and content A-z"
+msgstr ""
+
+msgid "Location:"
+msgstr ""
+
+msgid "Longer part of title (later comma or full) for comparison"
+msgstr ""
+
+msgid "Look for duplicate movie names in an existing csv file."
+msgstr ""
+
+msgid "Look for duplicate movie names in the current list."
+msgstr ""
+
+msgid "Manage files in active bookmarks..."
+msgstr "Gérer les fichiers dans les signets actifs..."
+
+msgid "More of title"
+msgstr ""
+
+msgid "Move current file or selected file(s) to directory."
+msgstr "Déplacer le fichier actuel ou le(s) fichier(s) sélectionné(s) vers le répertoire."
+
+msgid "Move down a screen"
+msgstr ""
+
+msgid "Move selector to next item"
+msgstr ""
+
+msgid "Move to..."
+msgstr "Déplacer vers…"
+
+msgid "Move up a screen"
+msgstr ""
+
+msgid "Movie manager"
+msgstr "Gestionnaire de films"
+
+msgid "MovieManager"
+msgstr "Gestionnaire de films"
+
+#, python-format
+msgid "New directory name in '%s'"
+msgstr "Nouveau nom de répertoire dans' %s'"
+
+msgid "No"
+msgstr "Non"
+
+msgid "No next file was found..."
+msgstr ""
+
+msgid "Options"
+msgstr ""
+
+msgid "Options..."
+msgstr "Options..."
+
+msgid "Original"
+msgstr ""
+
+msgid "Original list"
+msgstr ""
+
+msgid "Original list - reversed"
+msgstr ""
+
+msgid "Other"
+msgstr "Autre"
+
+msgid "Other movie files"
+msgstr ""
+
+msgid "Path for 'csv' file"
+msgstr ""
+
+msgid "Pictures"
+msgstr "Photos"
+
+msgid "Play"
+msgstr "Lire"
+
+msgid "Play selected..."
+msgstr "Lire la sélection…"
+
+msgid "Playback all selected files."
+msgstr "Lecture de tous les fichiers sélectionnés."
+
+msgid "Playback current file."
+msgstr "Lecture du fichier actuel."
+
+msgid "Pre-fill first 'n' filename chars to virtual keyboard"
+msgstr "Pré-remplissez les premiers ’n’ caractères du nom de fichier au clavier virtuel"
+
+msgid "Pre-fill last 'n' filename chars to virtual keyboard"
+msgstr "Pré-remplissez les derniers ’n’ caractères du nom de fichier au clavier virtuel"
+
+msgid "Press 'OK' and select directories as bookmarks."
+msgstr ""
+
+msgid "Press 'OK' and set target directories as bookmarks for easier selection of target when copying and moving files."
+msgstr ""
+
+msgid "Preview"
+msgstr "Aperçu"
+
+msgid "Recorded:"
+msgstr ""
+
+msgid "Recordings"
+msgstr ""
+
+msgid "Refresh bookmarks"
+msgstr "Rafraîchir les signets"
+
+msgid "Remove"
+msgstr "Supprimer"
+
+msgid "Remove current item or select items with 'OK' or 'Inversion' and then use remove."
+msgstr "Supprimer l'élément actuel ou sélectionner des éléments avec 'OK' ou 'Inversion' puis utilisez supprimer."
+
+#, python-format
+msgid "Remove from selection (%s)"
+msgstr "Supprimer de la sélection ( %s)"
+
+msgid "Remove local directory setting..."
+msgstr "Supprimer le paramètre du répertoire local..."
+
+msgid "Remove local setting '.e2settings.pkl' in selected directories."
+msgstr "Supprimer le paramètre local '.e2settings.pkl' dans les répertoires choisis."
+
+msgid "Rename"
+msgstr "Renommer"
+
+msgid "Rename current file."
+msgstr "Renommer le fichier actuel."
+
+msgid "Rename with string replacement"
+msgstr ""
+
+msgid "Replace string in selected files. Useful e.g. for changing numbering format of episodes."
+msgstr ""
+
+msgid "Reset playback position"
+msgstr "Réinitialiser la position de reprise de lecture"
+
+msgid "Reset playback position for all marked files in movielist."
+msgstr "Réinitialiser la position de lecture pour tous les fichiers marqués dans la liste de films."
+
+msgid "Russian"
+msgstr ""
+
+msgid "Same source and target directory!"
+msgstr "Même source et répertoire cible!"
+
+msgid "Save an extended '.csv' file list with more data. It takes more time."
+msgstr "Enregistrer la liste de fichiers '.csv' étendue avec plus de données. Il dure plus longtemps."
+
+#, python-format
+msgid "Save current movielist to '%s' directory as '.csv' file."
+msgstr ""
+
+msgid "Save extended list"
+msgstr "Enregistrer la liste étendue"
+
+msgid "Save list"
+msgstr "Enregistrer la liste"
+
+#, python-format
+msgid "Save list to '%s'"
+msgstr "Enregistrer la liste sur '%s'"
+
+msgid "Search file by"
+msgstr ""
+
+msgid "Search files by the text at the beginning of the title or anywhere in the title."
+msgstr ""
+
+msgid "Search for a file in the list. When it is found, the selector is moved to it. In the list, key '0' searches the next file forward and key '8' the next file backward."
+msgstr ""
+
+msgid "Search in group selection by"
+msgstr "Recherche dans la sélection de groupe par"
+
+msgid "Seek backward (enter time)"
+msgstr "Recherche en arrière (entrer le temps)"
+
+msgid "Seek forward (enter time)"
+msgstr "Recherche en avant (entrer temps)"
+
+msgid "Select action"
+msgstr "Choisir une action"
+
+msgid "Select destination to copy selected files..."
+msgstr "Sélectionnez une destination pour copier les fichiers choisis…"
+
+msgid "Select destination to move selected files..."
+msgstr "Sélectionnez une destination pour déplacer les fichiers choisis…"
+
+msgid "Select directory to save 'csv' file."
+msgstr ""
+
+msgid "Select directory to save 'csv' file:"
+msgstr ""
+
+msgid "Select operation:"
+msgstr "Sélectionnez l'opération:"
+
+msgid "Selected items are sorted at the beginning of the list."
+msgstr ""
+
+msgid "Selected top"
+msgstr "Top sélectionné"
+
+msgid "Selected top."
+msgstr ""
+
+#, python-format
+msgid "Selected: %s"
+msgstr "Selectionné : %s"
+
+msgid "Separator for the decimal numbers of the file sizes in the 'csv' file."
+msgstr ""
+
+msgid "Service name"
+msgstr "Nom du service"
+
+msgid "Service:"
+msgstr ""
+
+msgid "Set 'yes' if you want to add target directories to the bookmarks."
+msgstr "Définissez ‘oui’ si vous voulez ajouter des répertoires cibles dans les signets."
+
+#, python-format
+msgid "Set path '%s' is invalid!"
+msgstr ""
+
+msgid "Set sort type for current movielist."
+msgstr "Définir le type de tri pour la liste de films en cours."
+
+msgid "Sets whether to distinguish between upper case and lower case for searching."
+msgstr "Définit si la distinction entre la casse majuscules et minuscules est faite pour la recherche."
+
+msgid "Shorter part of title (earlier comma) for comparison"
+msgstr ""
+
+msgid "Show duplicates in CSV file"
+msgstr ""
+
+msgid "Show duplicates in list"
+msgstr ""
+
+msgid "Shows and hides info for the selected item"
+msgstr ""
+
+msgid "Size - largest top"
+msgstr ""
+
+msgid "Size - smallest top"
+msgstr ""
+
+msgid "Size and units"
+msgstr ""
+
+msgid "Size:"
+msgstr ""
+
+#, python-format
+msgid "Size: %s"
+msgstr "Taille: %s"
+
+msgid "Skip backward"
+msgstr "Sauter en arrière"
+
+msgid "Skip forward"
+msgstr "avance rapide"
+
+msgid "Sort by..."
+msgstr "Trier par..."
+
+msgid "Sort list"
+msgstr "Trier la liste"
+
+msgid "Sort list:"
+msgstr "Trier liste:"
+
+msgid "Sorted from A to Z."
+msgstr ""
+
+msgid "Sorted from Z to A."
+msgstr ""
+
+msgid "Source code"
+msgstr ""
+
+msgid "Stop"
+msgstr "Arrêter"
+
+msgid "Subtitles, pictures and texts with the name of the movie are copied, moved, renamed and deleted together with it."
+msgstr ""
+
+#, python-format
+msgid "Successfully deleted %(count)s file of %(total)s"
+msgid_plural "Successfully deleted %(count)s files of %(total)s"
+msgstr[0] "%(count)s fichiers effacés avec succès de %(total)s..."
+msgstr[1] "%(count)s fichiers effacés avec succès de %(total)s..."
+
+msgid "Target directories"
+msgstr ""
+
+#, python-format
+msgid ""
+"The %s plugin is not installed!\n"
+"Please install it."
+msgstr ""
+
+msgid "The 'OK' button moves the selector to the next item in the list."
+msgstr ""
+
+msgid "The CSV file does not exist or the path is not set correctly!"
+msgstr ""
+
+#, python-format
+msgid "The directory '%s' does not exist."
+msgstr ""
+
+#, python-format
+msgid "The path %s already exists."
+msgstr "Le chemin %s existe déjà."
+
+#, python-format
+msgid ""
+"The trash can is not used, the file cannot be restored!\n"
+"Do you want to continue and delete %s selected file?"
+msgid_plural ""
+"The trash can is not used, the files cannot be restored!\n"
+"Do you want to continue and delete %s selected files?"
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "This is free software; you can redistribute it and/or modify it under the terms of the GNU General Public License. It is distributed without any warranty."
+msgstr ""
+
+msgid "Titles are compared using the text up to the first comma. Duplicates found are marked in the list."
+msgstr ""
+
+msgid "Titles are compared using the text up to the first comma. Only duplicates are displayed."
+msgstr ""
+
+msgid "Titles are compared using the text up to the second comma. Duplicates found are marked in the list."
+msgstr ""
+
+msgid "Titles are compared using the text up to the second comma. Only duplicates are displayed."
+msgstr ""
+
+msgid "Titles are compared using the text up to the third comma. Duplicates found are marked in the list."
+msgstr ""
+
+msgid "Titles are compared using the text up to the third comma. Only duplicates are displayed."
+msgstr ""
+
+msgid "Translations"
+msgstr ""
+
+msgid "Type part of the text in title and press Enter:"
+msgstr ""
+
+msgid "Type several first characters in title and press Enter:"
+msgstr ""
+
+msgid "Up to 1st comma, filtered"
+msgstr ""
+
+msgid "Up to 1st comma, marked in list"
+msgstr ""
+
+msgid "Up to 2nd comma, filtered"
+msgstr ""
+
+msgid "Up to 2nd comma, marked in list"
+msgstr ""
+
+msgid "Up to 3rd comma, filtered"
+msgstr ""
+
+msgid "Up to 3rd comma, marked in list"
+msgstr ""
+
+msgid "Update bookmarks depending on the current mount points. If the drives are sleeping, it takes some time before they wake up."
+msgstr "Mettre à jour les signets en fonction des points de montage actuels. Si les points de montages dorment, il faut un certain temps avant qu'ils se réveillent."
+
+msgid "Update valid bookmarks"
+msgstr "Mise à jour des signets valides"
+
+msgid "Use 'Menu' or 'Action' to select an operation. Mark multiple files with 'OK' or 'CH+/CH-'."
+msgstr "Utilisez ‘Menu' ou ‘Action' pour sélectionner l'opération. Marquer plusieurs fichiers avec 'OK' ou en utilisant 'ch +/ch-'."
+
+msgid "Use 'OK' to select multiple items. List can be sorted with 'Info/Epg'."
+msgstr ""
+
+msgid "Use CSFD or CSFD Lite plugin version."
+msgstr ""
+
+msgid "Use sync"
+msgstr "Utiliser la synchronisation"
+
+msgid "Use target directory as bookmark"
+msgstr "Utiliser le répertoire cible comme signet"
+
+msgid "Use trash can"
+msgstr ""
+
+msgid "Used 'Default' sorting in original lists. Lists are sorted one after another."
+msgstr ""
+
+msgid "Version"
+msgstr ""
+
+msgid "Version, license and authors."
+msgstr ""
+
+msgid "Whole titles are compared. Duplicates found are marked in the list."
+msgstr ""
+
+msgid "Whole titles are compared. Only duplicates are displayed."
+msgstr ""
+
+msgid "Wrap-around search"
+msgstr ""
+
+msgid "You can set the number of letters from the beginning of the current file name as the text pre-filled into virtual keyboard for easier input via group selection. For 'group selection' use 'CH+/CH-' buttons."
+msgstr "Vous pouvez définir le nombre de lettres depuis le début du nom de fichier actuel comme le texte pré-rempli dans le clavier virtuel pour faciliter l'entrée via la sélection de groupe. Pour 'sélection de groupe', utilisez les boutons 'ch +/ch-'."
+
+msgid "You can set the number of letters from the end of the current file name as the text pre-filled into virtual keyboard for easier input via group selection. For 'group selection' use 'CH+/CH-' buttons."
+msgstr "Vous pouvez définir le nombre de lettres à partir de la fin du nom de fichier actuel comme le texte pré-rempli dans le clavier virtuel pour faciliter l'entrée via la sélection de groupe. Pour 'sélection de groupe', utilisez les boutons 'ch +/ch-'."
+
+msgid "You can set what the group selection uses: the start of the title, the end of the title or a text in the title."
+msgstr "Vous pouvez définir ce que la sélection de groupe utilisera - début de titre, fin de titre ou contient dans le titre."
+
+msgid "Z-a sort"
+msgstr "Tri Z-a"
+
+msgid "as whole titles"
+msgstr ""
+
+msgid "behind the values"
+msgstr ""
+
+msgid "comma"
+msgstr ""
+
+msgid "contains in title"
+msgstr "contenu dans le titre"
+
+msgid "contains..."
+msgstr "contient..."
+
+msgid "date"
+msgstr "date"
+
+msgid "date and time"
+msgstr ""
+
+msgid "dot"
+msgstr ""
+
+msgid "duration"
+msgstr ""
+
+#, python-format
+msgid "duration [%s]"
+msgstr ""
+
+msgid "end title"
+msgstr "fin du titre"
+
+msgid "ends with..."
+msgstr "se termine par..."
+
+msgid "in hours"
+msgstr ""
+
+msgid "in minutes"
+msgstr ""
+
+msgid "min"
+msgstr ""
+
+msgid "name"
+msgstr "nom"
+
+msgid "path"
+msgstr "chemin"
+
+msgid "press OK"
+msgstr ""
+
+msgid "service name"
+msgstr "nom du service"
+
+msgid "size"
+msgstr "taille"
+
+#, python-format
+msgid "size [%s]"
+msgstr ""
+
+msgid "start title"
+msgstr "titre commence par"
+
+msgid "starts with..."
+msgstr "commence par..."
+
+msgid "time"
+msgstr "heure"
+
+#, python-format
+msgid "up to %s"
+msgstr ""
